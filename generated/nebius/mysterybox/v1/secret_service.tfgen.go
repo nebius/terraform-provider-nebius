@@ -117,6 +117,10 @@ func (r *serviceSecret) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Description of the secret.",
 			},
+			"kms_key_id": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: ":\n\n   The KMS key to be used for encrypting the secret's payload. If not specified, the default KMS key will be used. This parameter must be\n   specified only during create operations.\n",
+			},
 			"primary_version_id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Specifies the primary version of the secret to update its payload. This parameter should only be provided during update operations.",
@@ -222,6 +226,16 @@ func (r *serviceSecret) ResourceSchema() schema1.Schema {
 				Optional:            true,
 				MarkdownDescription: "Description of the secret.",
 				PlanModifiers:       []planmodifier.String{},
+			},
+			"kms_key_id": schema1.StringAttribute{
+				Validators: []validator.String{
+					validators.NIDValidator(),
+				},
+				Optional:            true,
+				MarkdownDescription: ":\n\n   The KMS key to be used for encrypting the secret's payload. If not specified, the default KMS key will be used. This parameter must be\n   specified only during create operations.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 			},
 			"primary_version_id": schema1.StringAttribute{
 				Validators: []validator.String{

@@ -27,17 +27,18 @@ Represents an endpoint with a specified workload.
    
    Authentication can only be enabled if the endpoint exposes one and only one HTTP port.
    
-   Mutually exclusive with `auth_token_mysterybox_secret`.
-   If not provided, authentication will be disabled.
+   Mutually exclusive with a secret reference.
+   To disable authentication, omit the token and the secret reference.
 - `auth_token_mysterybox_secret` (Attributes) :
 
-   Secret storing the authentication token.
+   SecretStash secret with the authentication token.
    Mutually exclusive with `auth_token`.
    Must reference a secret payload containing `AUTH_TOKEN`.
+   Read methods return the reference in this field.
    
    #### Inner value description
    
-   Reference to a MysteryBox secret. (see [below for nested schema](#nestedatt--auth_token_mysterybox_secret))
+   Reference to a SecretStash secret. (see [below for nested schema](#nestedatt--auth_token_mysterybox_secret))
 - `container_command` (String) The entrypoint command for the endpoint's container.
 - `cpu` (List of String) :
 
@@ -172,11 +173,11 @@ Optional:
 
 - `secret_id` (String) :
 
-   MysteryBox secret ID.
+   SecretStash secret ID.
    If you omit it, the service sets it from version_id.
 - `version_id` (String) :
 
-   MysteryBox secret version ID.
+   SecretStash secret version ID.
    If you omit it, the service sets the primary version of the secret at create time.
 
 
@@ -198,7 +199,7 @@ Optional:
    
    #### Inner value description
    
-   Reference to a MysteryBox secret. (see [below for nested schema](#nestedatt--environment_variables--mysterybox_secret))
+   Reference to a SecretStash secret. (see [below for nested schema](#nestedatt--environment_variables--mysterybox_secret))
 - `value` (String, Sensitive) :
 
    Environment variable value.
@@ -211,11 +212,11 @@ Optional:
 
 - `secret_id` (String) :
 
-   MysteryBox secret ID.
+   SecretStash secret ID.
    If you omit it, the service sets it from version_id.
 - `version_id` (String) :
 
-   MysteryBox secret version ID.
+   SecretStash secret version ID.
    If you omit it, the service sets the primary version of the secret at create time.
 
 
@@ -237,7 +238,7 @@ Optional:
 - `content` (String, Sensitive) :
 
    File content. On create, must contain between 1 byte and 64 KiB
-   (one mystery box secret payload).
+   (one SecretStash secret payload).
    Returned only by Get with view SECRET.
 
 
@@ -361,7 +362,7 @@ Optional:
 - `content` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) :
 
    File content. On create, must contain between 1 byte and 64 KiB
-   (one mystery box secret payload).
+   (one SecretStash secret payload).
    Returned only by Get with view SECRET.
 
 
@@ -484,11 +485,11 @@ Optional:
    *Cannot be set alongside mysterybox_secret.* (see [below for nested schema](#nestedatt--volumes--s3_config--credentials))
 - `mysterybox_secret` (Attributes) :
 
-   Reference to a MysteryBox secret containing S3 credentials.
+   Reference to a SecretStash secret containing S3 credentials.
    
    #### Inner value description
    
-   Reference to a MysteryBox secret.
+   Reference to a SecretStash secret.
    
    *Cannot be set alongside credentials.* (see [below for nested schema](#nestedatt--volumes--s3_config--mysterybox_secret))
 
@@ -509,11 +510,11 @@ Optional:
 
 - `secret_id` (String) :
 
-   MysteryBox secret ID.
+   SecretStash secret ID.
    If you omit it, the service sets it from version_id.
 - `version_id` (String) :
 
-   MysteryBox secret version ID.
+   SecretStash secret version ID.
    If you omit it, the service sets the primary version of the secret at create time.
 
 

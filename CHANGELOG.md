@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.92 (December 1, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.101`.
+
+FEATURES:
+
+* Added new resources and data sources: [nebius_logging_v1_stream](./docs/resources/logging_v1_stream.md), [nebius_secretstash_v1_secret](./docs/resources/secretstash_v1_secret.md), [nebius_secretstash_v1_secret_version](./docs/resources/secretstash_v1_secret_version.md).
+* Added new data sources: [nebius_secretstash_v1_secret_payload_entry](./docs/data-sources/secretstash_v1_secret_payload_entry.md).
+* Added new ephemeral resources: [nebius_secretstash_v1_secret_payload](./docs/ephemeral-resources/secretstash_v1_secret_payload.md), [nebius_secretstash_v1_secret_payload_entry](./docs/ephemeral-resources/secretstash_v1_secret_payload_entry.md).
+
+IMPROVEMENTS:
+
+* Changed attributes for resource [nebius_iam_v1_federation](./docs/resources/iam_v1_federation.md):
+    * Added: `default_group_ids`
+* Changed attributes for resource [nebius_mysterybox_v1_secret](./docs/resources/mysterybox_v1_secret.md):
+    * Added: `kms_key_id`
+* Changed attributes for data source [nebius_iam_v1_federation](./docs/data-sources/iam_v1_federation.md):
+    * Added: `default_group_ids`
+* Changed attributes for data source [nebius_mysterybox_v1_secret](./docs/data-sources/mysterybox_v1_secret.md):
+    * Added: `kms_key_id`
+
 ## 0.6.91 (November 25, 2026)
 
 NOTES:

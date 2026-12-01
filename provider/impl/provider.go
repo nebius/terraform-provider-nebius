@@ -182,6 +182,7 @@ func (p *internalProvider) Schema(
 			},
 			"token": schema.StringAttribute{
 				Optional:    true,
+				Sensitive:   true,
 				Description: "authenticate using this IAM token",
 			},
 			"disable_preflight_checks": schema.BoolAttribute{
@@ -313,7 +314,8 @@ func (p *internalProvider) Schema(
 							"credentials_file",
 					},
 					"private_key": schema.StringAttribute{
-						Optional: true,
+						Optional:  true,
+						Sensitive: true,
 						Description: "private key (overrides private_key_file" +
 							" and private_key_file_env)",
 					},
