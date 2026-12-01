@@ -24,6 +24,10 @@ resource "nebius_mysterybox_v1_secret" "app" {
 ### Optional
 
 - `description` (String) Description of the secret.
+- `kms_key_id` (String) :
+
+   The KMS key to be used for encrypting the secret's payload. If not specified, the default KMS key will be used. This parameter must be
+   specified only during create operations.
 - `labels` (Map of String) Labels associated with the resource.
 - `metadata` (Attributes) :
 

@@ -136,15 +136,15 @@ func (r *serviceEndpoint) DataSourceSchema() schema.Schema {
 							Attributes: map[string]schema.Attribute{
 								"secret_id": schema.StringAttribute{
 									Computed:            true,
-									MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+									MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 								},
 								"version_id": schema.StringAttribute{
 									Computed:            true,
-									MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+									MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 								},
 							},
 							Computed:            true,
-							MarkdownDescription: ":\n\n   Secret storing the environment variable value.\n   Mutually exclusive with `value`.\n   The value is read from the payload entry whose key matches the variable\n   name, or the first entry when no such key exists.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n",
+							MarkdownDescription: ":\n\n   Secret storing the environment variable value.\n   Mutually exclusive with `value`.\n   The value is read from the payload entry whose key matches the variable\n   name, or the first entry when no such key exists.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n",
 						},
 					},
 				},
@@ -221,15 +221,15 @@ func (r *serviceEndpoint) DataSourceSchema() schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"secret_id": schema.StringAttribute{
 											Computed:            true,
-											MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+											MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 										},
 										"version_id": schema.StringAttribute{
 											Computed:            true,
-											MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+											MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 										},
 									},
 									Computed:            true,
-									MarkdownDescription: ":\n\n   Reference to a MysteryBox secret containing S3 credentials.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n   \n   *Cannot be set alongside credentials.*\n",
+									MarkdownDescription: ":\n\n   Reference to a SecretStash secret containing S3 credentials.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n   \n   *Cannot be set alongside credentials.*\n",
 								},
 							},
 							Computed:            true,
@@ -326,21 +326,21 @@ func (r *serviceEndpoint) DataSourceSchema() schema.Schema {
 			"auth_token": schema.StringAttribute{
 				Computed:            true,
 				Sensitive:           true,
-				MarkdownDescription: ":\n\n   Authentication token needed to access the endpoint.\n   \n   Authentication can only be enabled if the endpoint exposes one and only one HTTP port.\n   \n   Mutually exclusive with `auth_token_mysterybox_secret`.\n   If not provided, authentication will be disabled.\n",
+				MarkdownDescription: ":\n\n   Authentication token needed to access the endpoint.\n   \n   Authentication can only be enabled if the endpoint exposes one and only one HTTP port.\n   \n   Mutually exclusive with a secret reference.\n   To disable authentication, omit the token and the secret reference.\n",
 			},
 			"auth_token_mysterybox_secret": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"secret_id": schema.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+						MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 					},
 					"version_id": schema.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+						MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 					},
 				},
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Secret storing the authentication token.\n   Mutually exclusive with `auth_token`.\n   Must reference a secret payload containing `AUTH_TOKEN`.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n",
+				MarkdownDescription: ":\n\n   SecretStash secret with the authentication token.\n   Mutually exclusive with `auth_token`.\n   Must reference a secret payload containing `AUTH_TOKEN`.\n   Read methods return the reference in this field.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n",
 			},
 			"injected_files": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -781,7 +781,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 									},
 									Computed:            true,
 									Optional:            true,
-									MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+									MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 									PlanModifiers: []planmodifier.String{
 										stringplanmodifier.RequiresReplaceIfConfigured(),
 									},
@@ -792,7 +792,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 									},
 									Computed:            true,
 									Optional:            true,
-									MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+									MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 									PlanModifiers: []planmodifier.String{
 										stringplanmodifier.RequiresReplaceIfConfigured(),
 									},
@@ -801,7 +801,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 							Validators:          []validator.Object{},
 							Computed:            true,
 							Optional:            true,
-							MarkdownDescription: ":\n\n   Secret storing the environment variable value.\n   Mutually exclusive with `value`.\n   The value is read from the payload entry whose key matches the variable\n   name, or the first entry when no such key exists.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n",
+							MarkdownDescription: ":\n\n   Secret storing the environment variable value.\n   Mutually exclusive with `value`.\n   The value is read from the payload entry whose key matches the variable\n   name, or the first entry when no such key exists.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n",
 							PlanModifiers: []planmodifier.Object{
 								objectplanmodifier.RequiresReplaceIfConfigured(),
 							},
@@ -997,7 +997,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 											},
 											Computed:            true,
 											Optional:            true,
-											MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+											MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.RequiresReplaceIfConfigured(),
 											},
@@ -1008,7 +1008,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 											},
 											Computed:            true,
 											Optional:            true,
-											MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+											MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 											PlanModifiers: []planmodifier.String{
 												stringplanmodifier.RequiresReplaceIfConfigured(),
 											},
@@ -1022,7 +1022,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 									},
 									Computed:            true,
 									Optional:            true,
-									MarkdownDescription: ":\n\n   Reference to a MysteryBox secret containing S3 credentials.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n   \n   *Cannot be set alongside credentials.*\n",
+									MarkdownDescription: ":\n\n   Reference to a SecretStash secret containing S3 credentials.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n   \n   *Cannot be set alongside credentials.*\n",
 									PlanModifiers: []planmodifier.Object{
 										objectplanmodifier.RequiresReplaceIfConfigured(),
 									},
@@ -1247,7 +1247,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 				Validators:          []validator.String{},
 				Optional:            true,
 				Sensitive:           true,
-				MarkdownDescription: ":\n\n   Authentication token needed to access the endpoint.\n   \n   Authentication can only be enabled if the endpoint exposes one and only one HTTP port.\n   \n   Mutually exclusive with `auth_token_mysterybox_secret`.\n   If not provided, authentication will be disabled.\n",
+				MarkdownDescription: ":\n\n   Authentication token needed to access the endpoint.\n   \n   Authentication can only be enabled if the endpoint exposes one and only one HTTP port.\n   \n   Mutually exclusive with a secret reference.\n   To disable authentication, omit the token and the secret reference.\n",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -1260,7 +1260,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 						},
 						Computed:            true,
 						Optional:            true,
-						MarkdownDescription: ":\n\n   MysteryBox secret ID.\n   If you omit it, the service sets it from version_id.\n",
+						MarkdownDescription: ":\n\n   SecretStash secret ID.\n   If you omit it, the service sets it from version_id.\n",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.RequiresReplaceIfConfigured(),
 						},
@@ -1271,7 +1271,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 						},
 						Computed:            true,
 						Optional:            true,
-						MarkdownDescription: ":\n\n   MysteryBox secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
+						MarkdownDescription: ":\n\n   SecretStash secret version ID.\n   If you omit it, the service sets the primary version of the secret at create time.\n",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.RequiresReplaceIfConfigured(),
 						},
@@ -1280,7 +1280,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 				Validators:          []validator.Object{},
 				Computed:            true,
 				Optional:            true,
-				MarkdownDescription: ":\n\n   Secret storing the authentication token.\n   Mutually exclusive with `auth_token`.\n   Must reference a secret payload containing `AUTH_TOKEN`.\n   \n   #### Inner value description\n   \n   Reference to a MysteryBox secret.\n",
+				MarkdownDescription: ":\n\n   SecretStash secret with the authentication token.\n   Mutually exclusive with `auth_token`.\n   Must reference a secret payload containing `AUTH_TOKEN`.\n   Read methods return the reference in this field.\n   \n   #### Inner value description\n   \n   Reference to a SecretStash secret.\n",
 				PlanModifiers: []planmodifier.Object{
 					objectplanmodifier.RequiresReplaceIfConfigured(),
 				},
@@ -1306,7 +1306,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 							},
 							Optional:            true,
 							Sensitive:           true,
-							MarkdownDescription: ":\n\n   File content. On create, must contain between 1 byte and 64 KiB\n   (one mystery box secret payload).\n   Returned only by Get with view SECRET.\n",
+							MarkdownDescription: ":\n\n   File content. On create, must contain between 1 byte and 64 KiB\n   (one SecretStash secret payload).\n   Returned only by Get with view SECRET.\n",
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.RequiresReplace(),
 							},
@@ -1779,7 +1779,7 @@ func (r *serviceEndpoint) ResourceSchema() schema1.Schema {
 								WriteOnly:           true,
 								Optional:            true,
 								Sensitive:           true,
-								MarkdownDescription: ":\n\n   File content. On create, must contain between 1 byte and 64 KiB\n   (one mystery box secret payload).\n   Returned only by Get with view SECRET.\n",
+								MarkdownDescription: ":\n\n   File content. On create, must contain between 1 byte and 64 KiB\n   (one SecretStash secret payload).\n   Returned only by Get with view SECRET.\n",
 								PlanModifiers: []planmodifier.String{
 									stringplanmodifier.RequiresReplace(),
 								},

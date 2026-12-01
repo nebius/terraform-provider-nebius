@@ -67,7 +67,7 @@ provider "nebius" {
 - `retries` (Number) number of retries for each Nebius SDK request, default 3
 - `service_account` (Attributes) sets service account credentials (is overridden by token) (see [below for nested schema](#nestedatt--service_account))
 - `timeout` (String) timeout for each Nebius SDK request, default 1m0s, as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`
-- `token` (String) authenticate using this IAM token
+- `token` (String, Sensitive) authenticate using this IAM token
 - `versioned_ephemeral_values` (Dynamic, Sensitive) A map of all ephemeral values that will be passed to nebius_hash for hashing
 
 <a id="nestedatt--address_options"></a>
@@ -110,7 +110,7 @@ Optional:
 - `credentials_file` (String) file path of the service account credentials file (overrides credentials_file_env)
 You can set this file instead of other parameters here, it will silently override them.
 - `credentials_file_env` (String) env var containing file path of the service account credentials, same as credentials_file
-- `private_key` (String) private key (overrides private_key_file and private_key_file_env)
+- `private_key` (String, Sensitive) private key (overrides private_key_file and private_key_file_env)
 - `private_key_file` (String) file path of the service account private key (overrides private_key_file_env)
 - `private_key_file_env` (String) env var containing file path of the service account private key
 - `public_key_id` (String) service account public key ID (overrides public_key_id_env)

@@ -65,6 +65,13 @@ data ... {
    Timestamp indicating when the resource was created.
    
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
+- `default_group_ids` (List of String) :
+
+   IDs of groups that new users of this federation join automatically.
+   When `user_account_auto_creation` is enabled, IAM adds users to these groups as it creates their accounts at first sign-in.
+   Only existing tenant-level groups in the same tenant as the federation are allowed.
+   This setting does not apply to existing users or manually created accounts.
+   Updating this list does not modify existing (previously automatically created according to the previous policy) group memberships.
 - `labels` (Map of String) Labels associated with the resource.
 - `metadata` (Attributes) :
 

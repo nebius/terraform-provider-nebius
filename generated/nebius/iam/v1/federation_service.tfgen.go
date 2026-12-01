@@ -137,6 +137,11 @@ func (r *serviceFederation) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "SAML federation settings.",
 			},
+			"default_group_ids": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Computed:            true,
+				MarkdownDescription: ":\n\n   IDs of groups that new users of this federation join automatically.\n   When `user_account_auto_creation` is enabled, IAM adds users to these groups as it creates their accounts at first sign-in.\n   Only existing tenant-level groups in the same tenant as the federation are allowed.\n   This setting does not apply to existing users or manually created accounts.\n   Updating this list does not modify existing (previously automatically created according to the previous policy) group memberships.\n",
+			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"state": schema.StringAttribute{
@@ -265,6 +270,15 @@ func (r *serviceFederation) ResourceSchema() schema1.Schema {
 				Optional:            true,
 				MarkdownDescription: "SAML federation settings.",
 				PlanModifiers:       []planmodifier.Object{},
+			},
+			"default_group_ids": schema1.ListAttribute{
+				ElementType: types.StringType,
+				Validators: []validator.List{
+					validators.ListNIDValidator(),
+				},
+				Optional:            true,
+				MarkdownDescription: ":\n\n   IDs of groups that new users of this federation join automatically.\n   When `user_account_auto_creation` is enabled, IAM adds users to these groups as it creates their accounts at first sign-in.\n   Only existing tenant-level groups in the same tenant as the federation are allowed.\n   This setting does not apply to existing users or manually created accounts.\n   Updating this list does not modify existing (previously automatically created according to the previous policy) group memberships.\n",
+				PlanModifiers:       []planmodifier.List{},
 			},
 			"status": schema1.SingleNestedAttribute{
 				Attributes: map[string]schema1.Attribute{

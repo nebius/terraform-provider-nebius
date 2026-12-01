@@ -65,6 +65,10 @@ data ... {
    
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
 - `description` (String) Description of the secret.
+- `kms_key_id` (String) :
+
+   The KMS key to be used for encrypting the secret's payload. If not specified, the default KMS key will be used. This parameter must be
+   specified only during create operations.
 - `labels` (Map of String) Labels associated with the resource.
 - `metadata` (Attributes) :
 
