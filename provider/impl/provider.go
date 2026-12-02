@@ -1070,21 +1070,46 @@ func (p *internalProvider) DataSources(
 }
 
 func (p *internalProvider) Resources(
-	_ context.Context,
+	ctx context.Context,
 ) []func() resource.Resource {
-	ret := []func() resource.Resource{}
+	factories := []func() resource.Resource{}
 
 	if p.versionedEphemeralsSupported() {
-		ret = append(ret, func() resource.Resource {
+		factories = append(factories, func() resource.Resource {
 			return api.NewHashResource(p.versionedEphemerals)
 		})
 	}
 	for _, f := range nebius.ResourceFactories {
-		ret = append(ret, func() resource.Resource {
+		factories = append(factories, func() resource.Resource {
 			return f(p)
 		})
 	}
-	return ret
+
+	resourceNames := make([]string, 0, len(factories))
+	factoriesByName := make(map[string]func() resource.Resource, len(factories))
+	for _, factory := range factories {
+		instance := factory()
+		var metadata resource.MetadataResponse
+		instance.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: p.name()}, &metadata)
+		if _, exists := factoriesByName[metadata.TypeName]; exists {
+			// Pass the original factories to Terraform for duplicate-name diagnostics.
+			return factories
+		}
+		resourceNames = append(resourceNames, metadata.TypeName)
+		factoriesByName[metadata.TypeName] = factory
+	}
+
+	// Replace factories by type name here to wrap or replace resources.
+
+	resources := make([]func() resource.Resource, 0, len(resourceNames))
+	for _, name := range resourceNames {
+		factory, ok := factoriesByName[name]
+		if !ok || factory == nil {
+			continue
+		}
+		resources = append(resources, factory)
+	}
+	return resources
 }
 
 func (p *internalProvider) EphemeralResources(
