@@ -147,7 +147,12 @@ data ... {
 
    Specification of compute resources allocated to the instance.
    For details, see https://docs.nebius.com/compute/virtual-machines/types (see [below for nested schema](#nestedatt--resources))
-- `secondary_disks` (Attributes List) List of additional data disks attached to the instance beyond the boot disk. (see [below for nested schema](#nestedatt--secondary_disks))
+- `secondary_disks` (Attributes List) :
+
+   List of additional data disks attached to the instance beyond the boot disk.
+   Removing a `managed_disk` entry from this list deletes the disk.
+   To detach and keep the disk, first change the entry to `existing_disk` with the disk's ID.
+   Then remove the entry from `secondary_disks` in a separate update. (see [below for nested schema](#nestedatt--secondary_disks))
 - `service_account_id` (String) :
 
    Unique identifier of the service account associated with this instance.
