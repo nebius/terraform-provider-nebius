@@ -416,7 +416,7 @@ func (r *serviceInstance) DataSourceSchema() schema.Schema {
 					},
 				},
 				Computed:            true,
-				MarkdownDescription: "List of additional data disks attached to the instance beyond the boot disk.",
+				MarkdownDescription: ":\n\n   List of additional data disks attached to the instance beyond the boot disk.\n   Removing a `managed_disk` entry from this list deletes the disk.\n   To detach and keep the disk, first change the entry to `existing_disk` with the disk's ID.\n   Then remove the entry from `secondary_disks` in a separate update.\n",
 			},
 			"filesystems": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -1374,7 +1374,7 @@ func (r *serviceInstance) ResourceSchema() schema1.Schema {
 				},
 				Validators:          []validator.List{},
 				Optional:            true,
-				MarkdownDescription: "List of additional data disks attached to the instance beyond the boot disk.",
+				MarkdownDescription: ":\n\n   List of additional data disks attached to the instance beyond the boot disk.\n   Removing a `managed_disk` entry from this list deletes the disk.\n   To detach and keep the disk, first change the entry to `existing_disk` with the disk's ID.\n   Then remove the entry from `secondary_disks` in a separate update.\n",
 				PlanModifiers:       []planmodifier.List{},
 			},
 			"filesystems": schema1.ListNestedAttribute{

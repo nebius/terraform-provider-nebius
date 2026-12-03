@@ -1099,8 +1099,6 @@ func (p *internalProvider) Resources(
 		factoriesByName[metadata.TypeName] = factory
 	}
 
-	// Replace factories by type name here to wrap or replace resources.
-
 	resources := make([]func() resource.Resource, 0, len(resourceNames))
 	for _, name := range resourceNames {
 		factory, ok := factoriesByName[name]
