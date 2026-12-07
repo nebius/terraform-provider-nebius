@@ -108,7 +108,7 @@ func (r *serviceQuotaAllowance) DataSourceSchema() schema.Schema {
 			},
 			"region": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Name of the region where the quota is allocated.\n   Example: \"eu-north1\".\n",
+				MarkdownDescription: "Region in which the quota is allocated, such as `eu-north1` or `us-central1`.",
 			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -165,7 +165,7 @@ func (r *serviceQuotaAllowance) DataSourceSchema() schema.Schema {
 					"region": schema.StringAttribute{
 						Validators:          []validator.String{},
 						Required:            true,
-						MarkdownDescription: ":\n\n   Name of the region where the quota is allocated.\n   Example: \"eu-north1\".\n",
+						MarkdownDescription: "Region in which the quota is allocated, such as `eu-north1` or `us-central1`.",
 					},
 				},
 				MarkdownDescription: ":\n\n   Gets a quota allowance for a Tenant or Project by container ID, region, and name.\n   \n   #### Inner value description\n   \n   Request to get a quota allowance by container, name, and region.\n",
@@ -254,7 +254,7 @@ func (r *serviceQuotaAllowance) ResourceSchema() schema1.Schema {
 			"region": schema1.StringAttribute{
 				Validators:          []validator.String{},
 				Optional:            true,
-				MarkdownDescription: ":\n\n   Name of the region where the quota is allocated.\n   Example: \"eu-north1\".\n",
+				MarkdownDescription: "Region in which the quota is allocated, such as `eu-north1` or `us-central1`.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},

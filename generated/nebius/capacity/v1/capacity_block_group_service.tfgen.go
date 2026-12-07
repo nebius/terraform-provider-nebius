@@ -94,7 +94,7 @@ func (r *serviceCapacityBlockGroup) DataSourceSchema() schema.Schema {
 				Attributes: map[string]schema.Attribute{
 					"region": schema.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: ":\n\n   Name of the region where the Capacity Block Group is allocated.\n   Example: \"eu-north1\".\n",
+						MarkdownDescription: "Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.",
 					},
 					"resource_affinity": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -193,7 +193,7 @@ func (r *serviceCapacityBlockGroup) DataSourceSchema() schema.Schema {
 					"region": schema.StringAttribute{
 						Validators:          []validator.String{},
 						Required:            true,
-						MarkdownDescription: ":\n\n   Name of the region where the Capacity Block Group is allocated.\n   Example: \"eu-north1\".\n",
+						MarkdownDescription: "Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.",
 					},
 					"resource_affinity": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -220,7 +220,7 @@ func (r *serviceCapacityBlockGroup) DataSourceSchema() schema.Schema {
 						MarkdownDescription: ":\n\n   Specifications of the Capacity Block Group.\n   \n   #### Inner value description\n   \n   Specification of the Capacity Block Group.\n",
 					},
 				},
-				MarkdownDescription: ":\n\n   Get Capacity Block Group by its specification.\n   \n   #### Inner value description\n   \n   Get a Capacity Block Group in a Tenant by its Resource Affinity.\n",
+				MarkdownDescription: ":\n\n   Get Capacity Block Group by its specification.\n   \n   #### Inner value description\n   \n   Get a Capacity Block Group in a tenant by its resource affinity.\n",
 				Optional:            true,
 			},
 		},

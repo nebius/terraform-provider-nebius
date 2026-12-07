@@ -32,10 +32,7 @@ resource "nebius_quotas_v1_quota_allowance" "bucket_count" {
    Common resource metadata. (see [below for nested schema](#nestedatt--metadata))
 - `name` (String) Human-readable name for the resource.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
-- `region` (String) :
-
-   Name of the region where the quota is allocated.
-   Example: "eu-north1".
+- `region` (String) Region in which the quota is allocated, such as `eu-north1` or `us-central1`.
 
 ### Read-Only
 
