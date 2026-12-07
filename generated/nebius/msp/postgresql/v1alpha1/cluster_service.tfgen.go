@@ -281,7 +281,7 @@ func (r *serviceCluster) DataSourceSchema() schema.Schema {
 					"replication_interval": schema.StringAttribute{
 						CustomType:          wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
 						Computed:            true,
-						MarkdownDescription: ":\n\n   Time between two replication iterations.\n   The minimum value is 1 minute. The default value is 15 minutes.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
+						MarkdownDescription: ":\n\n   Time between two replication iterations.\n   The minimum value is 1 minute. The default value is 1 minute.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
 					},
 				},
 				Computed:            true,
@@ -710,7 +710,7 @@ func (r *serviceCluster) ResourceSchema() schema1.Schema {
 							validators.ProtoFieldValidator(&v1alpha1.BackupSpec{}, "replication_interval", "replication_interval", fieldNameMapCluster),
 						},
 						Optional:            true,
-						MarkdownDescription: ":\n\n   Time between two replication iterations.\n   The minimum value is 1 minute. The default value is 15 minutes.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
+						MarkdownDescription: ":\n\n   Time between two replication iterations.\n   The minimum value is 1 minute. The default value is 1 minute.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
 						PlanModifiers:       []planmodifier.String{},
 					},
 				},

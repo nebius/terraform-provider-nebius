@@ -70,7 +70,7 @@ Capacity Block Group is a parent resource for Capacity Intervals.
    
    #### Inner value description
    
-   Get a Capacity Block Group in a Tenant by its Resource Affinity. (see [below for nested schema](#nestedatt--by_resource_affinity))
+   Get a Capacity Block Group in a tenant by its resource affinity. (see [below for nested schema](#nestedatt--by_resource_affinity))
 - `id` (String) Identifier for the resource, unique for its resource type.
 
 ### Read-Only
@@ -111,10 +111,7 @@ Capacity Block Group is a parent resource for Capacity Intervals.
 Required:
 
 - `parent_id` (String) Tenant ID of the Capacity Block Group.
-- `region` (String) :
-
-   Name of the region where the Capacity Block Group is allocated.
-   Example: "eu-north1".
+- `region` (String) Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.
 - `resource_affinity` (Attributes) :
 
    Specifications of the Capacity Block Group.
@@ -179,10 +176,7 @@ Read-Only:
    The next expected change of the Capacity Block Group quota limit.
    the quota limit change that is currently performed.
 - `reconciling` (Boolean) Shows that changes are in flight.
-- `region` (String) :
-
-   Name of the region where the Capacity Block Group is allocated.
-   Example: "eu-north1".
+- `region` (String) Region in which the Capacity Block Group is allocated, such as `eu-north1` or `us-central1`.
 - `resource_affinity` (Attributes) :
 
    Specification of the Capacity Block Group.
