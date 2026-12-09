@@ -251,6 +251,7 @@ Optional:
 
 Read-Only:
 
+- `backup_replication` (Attributes) Backup replication status of the PostgreSQL cluster. (see [below for nested schema](#nestedatt--status--backup_replication))
 - `connection_endpoints` (Attributes) Connection endpoints of the PostgreSQL cluster. (see [below for nested schema](#nestedatt--status--connection_endpoints))
 - `phase` (String) :
 
@@ -284,6 +285,19 @@ Read-Only:
    - `STATE_ERROR`
    - `STATE_DEGRADED`
    - `STATE_SCHEDULED`
+
+<a id="nestedatt--status--backup_replication"></a>
+### Nested Schema for `status.backup_replication`
+
+Read-Only:
+
+- `regions` (List of String) :
+
+   Regions that receive copies of the backups of the cluster now.
+   If the spec has replication regions, the service replicates the backups to these regions.
+   If the spec has no replication regions, the service can replicate the backups
+   to the default regions of the cluster region. The spec does not show the default regions.
+
 
 <a id="nestedatt--status--connection_endpoints"></a>
 ### Nested Schema for `status.connection_endpoints`

@@ -141,6 +141,10 @@ func (r *serviceNVLInstanceGroup) DataSourceSchema() schema.Schema {
 						Computed:            true,
 						MarkdownDescription: "Indicates whether there is an ongoing operation with any VM in the InstanceGroup",
 					},
+					"maintenance_event_id": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.\n   Empty if the group has no active maintenance events.\n",
+					},
 				},
 				Computed:            true,
 				MarkdownDescription: "",
@@ -269,6 +273,11 @@ func (r *serviceNVLInstanceGroup) ResourceSchema() schema1.Schema {
 						Computed:            true,
 						MarkdownDescription: "Indicates whether there is an ongoing operation with any VM in the InstanceGroup",
 						PlanModifiers:       []planmodifier.Bool{},
+					},
+					"maintenance_event_id": schema1.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.\n   Empty if the group has no active maintenance events.\n",
+						PlanModifiers:       []planmodifier.String{},
 					},
 				},
 				Computed:            true,

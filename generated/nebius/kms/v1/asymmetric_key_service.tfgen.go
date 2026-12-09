@@ -118,11 +118,15 @@ func (r *serviceAsymmetricKey) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: ":\n\n   Cryptographic algorithm that should be used with the key.\n   Must be specified only during create operations. Cannot be updated.\n   \n   #### Supported values\n   \n   Supported asymmetric algorithms.\n   Possible values:\n   \n   - `ASYMMETRIC_ALGORITHM_UNSPECIFIED`\n   - `ECDSA_NIST_P256_SHA_256` - ECDSA signature with NIST P-256 curve and SHA-256\n   - `ECDSA_NIST_P384_SHA_384` - ECDSA signature with NIST P-384 curve and SHA-384\n   - `RSA_4096_ENC_OAEP_SHA_256` - RSA encryption with RSA-4096 key, OAEP padding and SHA-256.\n   \n",
 			},
+			"key_material_provisioning": schema.StringAttribute{
+				Computed:            true,
+				MarkdownDescription: ":\n\n   Source of the key material. Defaults to NEBIUS_GENERATED on creation.\n   Imported keys start in PENDING_IMPORT. After destruction, only the same pair can be restored.\n   Cannot be updated.\n   \n   #### Supported values\n   \n   Source of the cryptographic material in a KMS key.\n   Possible values:\n   \n   - `KEY_MATERIAL_PROVISIONING_UNSPECIFIED` - Uses NEBIUS_GENERATED when the field is omitted during key creation.\n   - `NEBIUS_GENERATED` - Nebius generates and rotates the key material.\n   - `IMPORTED` - The customer imports externally generated key material.\n   \n",
+			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"state": schema.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: ":\n\n   State (ACTIVE, SCHEDULED_FOR_DELETION).\n   \n   #### Supported values\n   \n   Key state\n   Possible values:\n   \n   - `KEY_STATE_UNSPECIFIED`\n   - `ACTIVE` - Key is active, ready for use\n   - `SCHEDULED_FOR_DELETION` - Key is scheduled for deletion.\n   - `PENDING_IMPORT`\n   \n",
+						MarkdownDescription: ":\n\n   Current state of the key (ACTIVE, SCHEDULED_FOR_DELETION, or PENDING_IMPORT).\n   \n   #### Supported values\n   \n   Key state\n   Possible values:\n   \n   - `KEY_STATE_UNSPECIFIED`\n   - `ACTIVE` - Key is active, ready for use\n   - `SCHEDULED_FOR_DELETION` - Key is scheduled for deletion.\n   - `PENDING_IMPORT` - The key has no material. Import material before using the key for cryptographic operations.\n   \n",
 					},
 					"deleted_at": schema.StringAttribute{
 						CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
@@ -133,6 +137,10 @@ func (r *serviceAsymmetricKey) DataSourceSchema() schema.Schema {
 						CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
 						Computed:            true,
 						MarkdownDescription: ":\n\n   Time when the key will be permanently deleted.\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
+					},
+					"has_ever_had_material": schema.BoolAttribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Generated keys report true from creation. Imported keys report true after the first successful import.\n   The value stays true after material destruction.\n",
 					},
 				},
 				Computed:            true,
@@ -229,11 +237,23 @@ func (r *serviceAsymmetricKey) ResourceSchema() schema1.Schema {
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
+			"key_material_provisioning": schema1.StringAttribute{
+				Validators: []validator.String{
+					validators.EnumValidator(v11.KeyMaterialProvisioning_value),
+					validators.ProtoFieldValidator(&v11.AsymmetricKeySpec{}, "key_material_provisioning", "key_material_provisioning", fieldNameMapAsymmetricKey),
+				},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Source of the key material. Defaults to NEBIUS_GENERATED on creation.\n   Imported keys start in PENDING_IMPORT. After destruction, only the same pair can be restored.\n   Cannot be updated.\n   \n   #### Supported values\n   \n   Source of the cryptographic material in a KMS key.\n   Possible values:\n   \n   - `KEY_MATERIAL_PROVISIONING_UNSPECIFIED` - Uses NEBIUS_GENERATED when the field is omitted during key creation.\n   - `NEBIUS_GENERATED` - Nebius generates and rotates the key material.\n   - `IMPORTED` - The customer imports externally generated key material.\n   \n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+				},
+			},
 			"status": schema1.SingleNestedAttribute{
 				Attributes: map[string]schema1.Attribute{
 					"state": schema1.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: ":\n\n   State (ACTIVE, SCHEDULED_FOR_DELETION).\n   \n   #### Supported values\n   \n   Key state\n   Possible values:\n   \n   - `KEY_STATE_UNSPECIFIED`\n   - `ACTIVE` - Key is active, ready for use\n   - `SCHEDULED_FOR_DELETION` - Key is scheduled for deletion.\n   - `PENDING_IMPORT`\n   \n",
+						MarkdownDescription: ":\n\n   Current state of the key (ACTIVE, SCHEDULED_FOR_DELETION, or PENDING_IMPORT).\n   \n   #### Supported values\n   \n   Key state\n   Possible values:\n   \n   - `KEY_STATE_UNSPECIFIED`\n   - `ACTIVE` - Key is active, ready for use\n   - `SCHEDULED_FOR_DELETION` - Key is scheduled for deletion.\n   - `PENDING_IMPORT` - The key has no material. Import material before using the key for cryptographic operations.\n   \n",
 						PlanModifiers:       []planmodifier.String{},
 					},
 					"deleted_at": schema1.StringAttribute{
@@ -247,6 +267,11 @@ func (r *serviceAsymmetricKey) ResourceSchema() schema1.Schema {
 						Computed:            true,
 						MarkdownDescription: ":\n\n   Time when the key will be permanently deleted.\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
 						PlanModifiers:       []planmodifier.String{},
+					},
+					"has_ever_had_material": schema1.BoolAttribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Generated keys report true from creation. Imported keys report true after the first successful import.\n   The value stays true after material destruction.\n",
+						PlanModifiers:       []planmodifier.Bool{},
 					},
 				},
 				Computed:            true,

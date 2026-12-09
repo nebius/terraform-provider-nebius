@@ -105,6 +105,7 @@ resource "nebius_storage_v1_bucket" "state" {
    - `MUTATE_ONLY` - Logging enabled only for mutating requests.
    - `ALL` - Logging enabled for all requests.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
+- `read_optimized` (Attributes) Configuration to optimize buckets for high read load. (see [below for nested schema](#nestedatt--read_optimized))
 - `versioning_policy` (String) :
 
    Supports transitions:
@@ -562,6 +563,59 @@ Optional:
 
 <a id="nestedatt--metadata"></a>
 ### Nested Schema for `metadata`
+
+
+<a id="nestedatt--read_optimized"></a>
+### Nested Schema for `read_optimized`
+
+Optional:
+
+- `metadata_cache` (Attributes) :
+
+   Configuration for object metadata caching.
+   
+   #### Inner value description
+   
+   Metadata caching improves read performance by caching object metadata.
+   This feature weakens consistency guarantees in these cases:
+   1. Reads can return the previous object version after an overwrite.
+   2. Reads can succeed after an object is deleted.
+   Use `max_stale_duration` to limit how long these stale reads can continue.
+   
+   Metadata caching can reduce latency for frequent HeadObject requests and small GetObject requests.
+   It can be particularly useful for the ENHANCED_THROUGHPUT storage class. (see [below for nested schema](#nestedatt--read_optimized--metadata_cache))
+
+<a id="nestedatt--read_optimized--metadata_cache"></a>
+### Nested Schema for `read_optimized.metadata_cache`
+
+Optional:
+
+- `enabled` (Boolean) Enables object metadata caching.
+- `max_stale_duration` (String) :
+
+   Maximum time that cached metadata can remain stale.
+   For example, a 10-second duration permits stale metadata for up to 10 seconds after an object changes.
+   Larger value can increase cache efficiency.
+   By default value is undefined - it will be selected automatically to maximize the cache efficiency.
+   It is recommended to not set this value unless you need specific guarantees.
+   
+   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.
+- `rules` (Attributes List) :
+
+   Rules define which objects are eligible for caching.
+   If no rules are specified, metadata can be cached for all objects. (see [below for nested schema](#nestedatt--read_optimized--metadata_cache--rules))
+
+<a id="nestedatt--read_optimized--metadata_cache--rules"></a>
+### Nested Schema for `read_optimized.metadata_cache.rules`
+
+Optional:
+
+- `path` (String) :
+
+   Path glob that selects objects for metadata caching.
+   Example: "cached/directory/*.lancedb" matches .lancedb files in the cached/directory directory.
+
+
 
 
 <a id="nestedatt--status"></a>
