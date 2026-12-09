@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.96 (December 9, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.104`.
+
+IMPROVEMENTS:
+
+* Deprecated resources and data sources: [nebius_mysterybox_v1_secret](./docs/resources/mysterybox_v1_secret.md), [nebius_mysterybox_v1_secret_version](./docs/resources/mysterybox_v1_secret_version.md).
+* Changed attributes for resource [nebius_compute_v1_nvl_instance_group](./docs/resources/compute_v1_nvl_instance_group.md):
+    * Added: `status.maintenance_event_id`
+* Changed attributes for resource [nebius_kms_v1_asymmetric_key](./docs/resources/kms_v1_asymmetric_key.md):
+    * Added: `key_material_provisioning`, `status.has_ever_had_material`
+* Changed attributes for resource [nebius_kms_v1_symmetric_key](./docs/resources/kms_v1_symmetric_key.md):
+    * Added: `key_material_provisioning`, `status.has_ever_had_material`
+* Changed attributes for resource [nebius_msp_postgresql_v1alpha1_cluster](./docs/resources/msp_postgresql_v1alpha1_cluster.md):
+    * Added: `status.backup_replication`
+* Changed attributes for resource [nebius_storage_v1_bucket](./docs/resources/storage_v1_bucket.md):
+    * Added: `read_optimized`
+* Changed attributes for data source [nebius_compute_v1_nvl_instance_group](./docs/data-sources/compute_v1_nvl_instance_group.md):
+    * Added: `status.maintenance_event_id`
+* Changed attributes for data source [nebius_kms_v1_asymmetric_key](./docs/data-sources/kms_v1_asymmetric_key.md):
+    * Added: `key_material_provisioning`, `status.has_ever_had_material`
+* Changed attributes for data source [nebius_kms_v1_symmetric_key](./docs/data-sources/kms_v1_symmetric_key.md):
+    * Added: `key_material_provisioning`, `status.has_ever_had_material`
+* Changed attributes for data source [nebius_msp_postgresql_v1alpha1_cluster](./docs/data-sources/msp_postgresql_v1alpha1_cluster.md):
+    * Added: `status.backup_replication`
+* Changed attributes for data source [nebius_storage_v1_bucket](./docs/data-sources/storage_v1_bucket.md):
+    * Added: `read_optimized`
+
 ## 0.6.95 (December 7, 2026)
 
 NOTES:

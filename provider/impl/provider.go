@@ -60,6 +60,8 @@ const (
 	versionedEphemeralsAttribute = "versioned_ephemeral_values"
 )
 
+var userAgentVersionPattern = regexp.MustCompile(`^[a-z0-9.-]+$`)
+
 func New() func() provider.Provider {
 	return func() provider.Provider {
 		return &internalProvider{
@@ -699,6 +701,7 @@ func (p *internalProvider) Configure(
 	if err != nil {
 		resp.Diagnostics.AddWarning("Failed to get provider build version",
 			err.Error())
+		ver = ""
 	}
 	if strings.HasPrefix(ver, "0.5.") {
 		resp.Diagnostics.AddWarning(
@@ -709,16 +712,7 @@ func (p *internalProvider) Configure(
 				"For migration instructions, see https://docs.nebius.com/terraform-provider/manage/migrate",
 		)
 	}
-	uaComments := []string{}
-	if isKnown(data.ModuleName) {
-		uaComments = append(uaComments, fmt.Sprintf("%q", data.ModuleName.ValueString()))
-	}
-	uaComments = append(uaComments, fmt.Sprintf("terraform/%s", req.TerraformVersion))
-
-	userAgent := fmt.Sprintf(
-		"terraform-provider-%s/%s (%s)",
-		p.name(), ver, strings.Join(uaComments, "; "),
-	)
+	userAgent := providerUserAgent(p.name(), ver, data.ModuleName.ValueString(), req.TerraformVersion)
 	tflog.Info(ctx, "user-agent", map[string]any{
 		"user_agent": userAgent,
 	})
@@ -1039,6 +1033,24 @@ func (p *internalProvider) versionedEphemeralsSupported() bool {
 
 func (p *internalProvider) name() string {
 	return Name
+}
+
+func providerUserAgent(providerName, providerVersion, moduleName, terraformVersion string) string {
+	comments := []string{}
+	if moduleName != "" {
+		comments = append(comments, userAgentProduct("module", moduleName))
+	}
+	comments = append(comments, userAgentProduct("terraform", terraformVersion))
+	return userAgentProduct("terraform-provider-"+providerName, providerVersion) + " (" + strings.Join(comments, "; ") + ")"
+}
+
+func userAgentProduct(name, version string) string {
+	version = strings.ToLower(strings.TrimSpace(version))
+	version = strings.NewReplacer("+", "-", "_", "-").Replace(version)
+	if userAgentVersionPattern.MatchString(version) {
+		return name + "/" + version
+	}
+	return name
 }
 
 func (p *internalProvider) Metadata(

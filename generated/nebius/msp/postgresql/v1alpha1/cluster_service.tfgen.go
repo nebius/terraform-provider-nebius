@@ -337,6 +337,17 @@ func (r *serviceCluster) DataSourceSchema() schema.Schema {
 						Computed:            true,
 						MarkdownDescription: "Connection endpoints of the PostgreSQL cluster.",
 					},
+					"backup_replication": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"regions": schema.ListAttribute{
+								ElementType:         types.StringType,
+								Computed:            true,
+								MarkdownDescription: ":\n\n   Regions that receive copies of the backups of the cluster now.\n   If the spec has replication regions, the service replicates the backups to these regions.\n   If the spec has no replication regions, the service can replicate the backups\n   to the default regions of the cluster region. The spec does not show the default regions.\n",
+							},
+						},
+						Computed:            true,
+						MarkdownDescription: "Backup replication status of the PostgreSQL cluster.",
+					},
 				},
 				Computed:            true,
 				MarkdownDescription: "",
@@ -778,6 +789,19 @@ func (r *serviceCluster) ResourceSchema() schema1.Schema {
 						},
 						Computed:            true,
 						MarkdownDescription: "Connection endpoints of the PostgreSQL cluster.",
+						PlanModifiers:       []planmodifier.Object{},
+					},
+					"backup_replication": schema1.SingleNestedAttribute{
+						Attributes: map[string]schema1.Attribute{
+							"regions": schema1.ListAttribute{
+								ElementType:         types.StringType,
+								Computed:            true,
+								MarkdownDescription: ":\n\n   Regions that receive copies of the backups of the cluster now.\n   If the spec has replication regions, the service replicates the backups to these regions.\n   If the spec has no replication regions, the service can replicate the backups\n   to the default regions of the cluster region. The spec does not show the default regions.\n",
+								PlanModifiers:       []planmodifier.List{},
+							},
+						},
+						Computed:            true,
+						MarkdownDescription: "Backup replication status of the PostgreSQL cluster.",
 						PlanModifiers:       []planmodifier.Object{},
 					},
 				},

@@ -35,6 +35,20 @@ A symmetric KMS key.
 ### Optional
 
 - `description` (String) Description of the key.
+- `key_material_provisioning` (String) :
+
+   Source of the key material. Defaults to NEBIUS_GENERATED on creation.
+   Imported keys start in PENDING_IMPORT and rotate only through material import.
+   Cannot be updated.
+   
+   #### Supported values
+   
+   Source of the cryptographic material in a KMS key.
+   Possible values:
+   
+   - `KEY_MATERIAL_PROVISIONING_UNSPECIFIED` - Uses NEBIUS_GENERATED when the field is omitted during key creation.
+   - `NEBIUS_GENERATED` - Nebius generates and rotates the key material.
+   - `IMPORTED` - The customer imports externally generated key material.
 - `labels` (Map of String) Labels associated with the resource.
 - `metadata` (Attributes) :
 
@@ -46,6 +60,7 @@ A symmetric KMS key.
 - `rotation_period` (String) :
 
    Key rotation period.
+   Omit this field for imported keys.
    
    Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.
 
@@ -85,6 +100,10 @@ Read-Only:
    Time when the key was scheduled for deletion.
    
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
+- `has_ever_had_material` (Boolean) :
+
+   Generated keys report true from creation. Imported keys report true after the first successful import.
+   The value stays true after material destruction.
 - `purge_at` (String) :
 
    Time when the key will be permanently deleted.
@@ -92,7 +111,7 @@ Read-Only:
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
 - `state` (String) :
 
-   State (ACTIVE, SCHEDULED_FOR_DELETION).
+   Current state of the key (ACTIVE, SCHEDULED_FOR_DELETION, or PENDING_IMPORT).
    
    #### Supported values
    
@@ -102,4 +121,4 @@ Read-Only:
    - `KEY_STATE_UNSPECIFIED`
    - `ACTIVE` - Key is active, ready for use
    - `SCHEDULED_FOR_DELETION` - Key is scheduled for deletion.
-   - `PENDING_IMPORT`
+   - `PENDING_IMPORT` - The key has no material. Import material before using the key for cryptographic operations.

@@ -72,6 +72,10 @@ Represents an NVLink InstanceGroup.
 Read-Only:
 
 - `instances` (Attributes Map) Instances that are associated with this NVLink InstanceGroup (see [below for nested schema](#nestedatt--status--instances))
+- `maintenance_event_id` (String) :
+
+   ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.
+   Empty if the group has no active maintenance events.
 - `reconciling` (Boolean) Indicates whether there is an ongoing operation with any VM in the InstanceGroup
 
 <a id="nestedatt--status--instances"></a>

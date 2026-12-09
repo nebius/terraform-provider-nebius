@@ -432,6 +432,39 @@ func (r *serviceBucket) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: ":\n\n   Specifies which requests are included in Last Access tracking, if Last Access tracking is enabled.\n   It does not itself enable Last Access tracking.\n   A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.\n   \n   #### Inner value description\n   \n   Specifies which requests are included in Last Access tracking.\n",
 			},
+			"read_optimized": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"metadata_cache": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:            true,
+								MarkdownDescription: "Enables object metadata caching.",
+							},
+							"rules": schema.ListNestedAttribute{
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"path": schema.StringAttribute{
+											Computed:            true,
+											MarkdownDescription: ":\n\n   Path glob that selects objects for metadata caching.\n   Example: \"cached/directory/*.lancedb\" matches .lancedb files in the cached/directory directory.\n",
+										},
+									},
+								},
+								Computed:            true,
+								MarkdownDescription: ":\n\n   Rules define which objects are eligible for caching.\n   If no rules are specified, metadata can be cached for all objects.\n",
+							},
+							"max_stale_duration": schema.StringAttribute{
+								CustomType:          wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+								Computed:            true,
+								MarkdownDescription: ":\n\n   Maximum time that cached metadata can remain stale.\n   For example, a 10-second duration permits stale metadata for up to 10 seconds after an object changes.\n   Larger value can increase cache efficiency.\n   By default value is undefined - it will be selected automatically to maximize the cache efficiency.\n   It is recommended to not set this value unless you need specific guarantees.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
+							},
+						},
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Configuration for object metadata caching.\n   \n   #### Inner value description\n   \n   Metadata caching improves read performance by caching object metadata.\n   This feature weakens consistency guarantees in these cases:\n   1. Reads can return the previous object version after an overwrite.\n   2. Reads can succeed after an object is deleted.\n   Use `max_stale_duration` to limit how long these stale reads can continue.\n   \n   Metadata caching can reduce latency for frequent HeadObject requests and small GetObject requests.\n   It can be particularly useful for the ENHANCED_THROUGHPUT storage class.\n",
+					},
+				},
+				Computed:            true,
+				MarkdownDescription: "Configuration to optimize buckets for high read load.",
+			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"counters": schema.ListNestedAttribute{
@@ -1198,6 +1231,57 @@ func (r *serviceBucket) ResourceSchema() schema1.Schema {
 				Validators:          []validator.Object{},
 				Optional:            true,
 				MarkdownDescription: ":\n\n   Specifies which requests are included in Last Access tracking, if Last Access tracking is enabled.\n   It does not itself enable Last Access tracking.\n   A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.\n   \n   #### Inner value description\n   \n   Specifies which requests are included in Last Access tracking.\n",
+				PlanModifiers:       []planmodifier.Object{},
+			},
+			"read_optimized": schema1.SingleNestedAttribute{
+				Attributes: map[string]schema1.Attribute{
+					"metadata_cache": schema1.SingleNestedAttribute{
+						Attributes: map[string]schema1.Attribute{
+							"enabled": schema1.BoolAttribute{
+								Validators:          []validator.Bool{},
+								Optional:            true,
+								MarkdownDescription: "Enables object metadata caching.",
+								PlanModifiers:       []planmodifier.Bool{},
+							},
+							"rules": schema1.ListNestedAttribute{
+								NestedObject: schema1.NestedAttributeObject{
+									Attributes: map[string]schema1.Attribute{
+										"path": schema1.StringAttribute{
+											Validators: []validator.String{
+												validators.ProtoFieldValidator(&v11.MetadataCache_Rule{}, "path", "path", fieldNameMapBucket),
+											},
+											Optional:            true,
+											MarkdownDescription: ":\n\n   Path glob that selects objects for metadata caching.\n   Example: \"cached/directory/*.lancedb\" matches .lancedb files in the cached/directory directory.\n",
+											PlanModifiers:       []planmodifier.String{},
+										},
+									},
+								},
+								Validators: []validator.List{
+									validators.ProtoFieldValidator(&v11.MetadataCache{}, "rules", "rules", fieldNameMapBucket),
+								},
+								Optional:            true,
+								MarkdownDescription: ":\n\n   Rules define which objects are eligible for caching.\n   If no rules are specified, metadata can be cached for all objects.\n",
+								PlanModifiers:       []planmodifier.List{},
+							},
+							"max_stale_duration": schema1.StringAttribute{
+								CustomType: wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+								Validators: []validator.String{
+									validators.ProtoFieldValidator(&v11.MetadataCache{}, "max_stale_duration", "max_stale_duration", fieldNameMapBucket),
+								},
+								Optional:            true,
+								MarkdownDescription: ":\n\n   Maximum time that cached metadata can remain stale.\n   For example, a 10-second duration permits stale metadata for up to 10 seconds after an object changes.\n   Larger value can increase cache efficiency.\n   By default value is undefined - it will be selected automatically to maximize the cache efficiency.\n   It is recommended to not set this value unless you need specific guarantees.\n   \n   Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.\n",
+								PlanModifiers:       []planmodifier.String{},
+							},
+						},
+						Validators:          []validator.Object{},
+						Optional:            true,
+						MarkdownDescription: ":\n\n   Configuration for object metadata caching.\n   \n   #### Inner value description\n   \n   Metadata caching improves read performance by caching object metadata.\n   This feature weakens consistency guarantees in these cases:\n   1. Reads can return the previous object version after an overwrite.\n   2. Reads can succeed after an object is deleted.\n   Use `max_stale_duration` to limit how long these stale reads can continue.\n   \n   Metadata caching can reduce latency for frequent HeadObject requests and small GetObject requests.\n   It can be particularly useful for the ENHANCED_THROUGHPUT storage class.\n",
+						PlanModifiers:       []planmodifier.Object{},
+					},
+				},
+				Validators:          []validator.Object{},
+				Optional:            true,
+				MarkdownDescription: "Configuration to optimize buckets for high read load.",
 				PlanModifiers:       []planmodifier.Object{},
 			},
 			"status": schema1.SingleNestedAttribute{

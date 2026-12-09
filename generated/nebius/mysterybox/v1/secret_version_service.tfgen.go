@@ -131,6 +131,7 @@ func (r *serviceSecretVersion) DataSourceSchema() schema.Schema {
 				MarkdownDescription: "The status of the secret version.",
 			},
 		},
+		DeprecationMessage:  "The MysteryBox v1 API is deprecated. Use the SecretStash v1 API to access your existing secrets.",
 		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by only ID.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n",
 	}
 	return ret
@@ -309,6 +310,7 @@ func (r *serviceSecretVersion) ResourceSchema() schema1.Schema {
 				PlanModifiers:       []planmodifier.Object{},
 			},
 		},
+		DeprecationMessage:  "The MysteryBox v1 API is deprecated. Use the SecretStash v1 API to access your existing secrets.",
 		MarkdownDescription: "",
 	}
 	parentIDAttribute := ret.Attributes["parent_id"].(schema1.StringAttribute)
