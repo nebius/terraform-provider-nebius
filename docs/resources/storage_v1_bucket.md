@@ -106,6 +106,11 @@ resource "nebius_storage_v1_bucket" "state" {
    - `ALL` - Logging enabled for all requests.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
 - `read_optimized` (Attributes) Configuration to optimize buckets for high read load. (see [below for nested schema](#nestedatt--read_optimized))
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 - `versioning_policy` (String) :
 
    Supports transitions:

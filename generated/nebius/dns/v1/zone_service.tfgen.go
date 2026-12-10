@@ -110,6 +110,12 @@ func (r *serviceZone) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"domain_name": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: ":\n\n   Fully qualified domain name of this zone, including `.` at the end\n   Cannot be changed after creating the zone\n",
@@ -149,7 +155,7 @@ func (r *serviceZone) DataSourceSchema() schema.Schema {
 				MarkdownDescription: ":\n\n   DNS zone status, including e.g. the number of records in the zone\n   \n   #### Inner value description\n   \n   DNS zone status\n",
 			},
 		},
-		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n}\n```\n\n\nAPI Resource: *DNS zone*, a container for DNS data\n\nEach DNS zone starts at a particular domain within the hierarchical DNS namespace tree,\ne.g., `example.com.`, and is also responsible for its subdomains (e.g., `sales.example.com.`)\nunless there are explicit DNS zones defined for them.\n\nDNS zones contain *Resource Records* (RRs), which are individual information entries about the domain(s),\ne.g., a domain's IP address.\nEach Resource Record is represented in this API by the `Record` API Resource which is managed by the `RecordService`.\n\nSee the [graphical explanation of DNS zones and Resource Records on\nWikipedia](https://en.wikipedia.org/wiki/Domain_Name_System#/media/File:Domain_name_space.svg)",
+		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n    region    = \"region\"\n}\n```\n\n\nAPI Resource: *DNS zone*, a container for DNS data\n\nEach DNS zone starts at a particular domain within the hierarchical DNS namespace tree,\ne.g., `example.com.`, and is also responsible for its subdomains (e.g., `sales.example.com.`)\nunless there are explicit DNS zones defined for them.\n\nDNS zones contain *Resource Records* (RRs), which are individual information entries about the domain(s),\ne.g., a domain's IP address.\nEach Resource Record is represented in this API by the `Record` API Resource which is managed by the `RecordService`.\n\nSee the [graphical explanation of DNS zones and Resource Records on\nWikipedia](https://en.wikipedia.org/wiki/Domain_Name_System#/media/File:Domain_name_space.svg)",
 	}
 	return ret
 }
@@ -214,6 +220,16 @@ func (r *serviceZone) ResourceSchema() schema1.Schema {
 				Optional:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 				PlanModifiers:       []planmodifier.Map{},
+			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
@@ -296,7 +312,11 @@ func (r *serviceZone) StatusMessage() proto.Message {
 	return &v11.ZoneStatus{}
 }
 
-var fieldNameMapZone = map[string]map[string]string{}
+var fieldNameMapZone = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceZone) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapZone
@@ -328,6 +348,20 @@ func (r *serviceZone) GetByName(ctx context.Context, name, parentID string) (*v1
 	req := &v1.GetByNameRequest{
 		Name:     name,
 		ParentId: parentID,
+	}
+	reqCtx := &requestcontext.Context{}
+	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
+	if err != nil {
+		return nil, nil, nil, reqCtx, fmt.Errorf("service get by name: %w", err)
+	}
+	return res.Metadata, res.Spec, res.Status, reqCtx, nil
+}
+func (r *serviceZone) GetByNameWithRegion(ctx context.Context, name, parentID, region string) (*v1.ResourceMetadata, proto.Message, proto.Message, *requestcontext.Context, error) {
+	service := v12.NewZoneService(r.provider.SDK())
+	req := &v1.GetByNameRequest{
+		Name:     name,
+		ParentId: parentID,
+		Region:   region,
 	}
 	reqCtx := &requestcontext.Context{}
 	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)

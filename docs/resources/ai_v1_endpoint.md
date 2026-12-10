@@ -98,6 +98,11 @@ Represents an endpoint with a specified workload.
    PricingModelSpec defines how the workload's VM is priced.
    It mirrors the pricing model of the Compute Instance API. (see [below for nested schema](#nestedatt--pricing_model))
 - `public_ip` (Boolean) Whether to assign a public IP to the endpoint.
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 - `registry_credentials` (Attributes) Registry credentials for private Docker registry. (see [below for nested schema](#nestedatt--registry_credentials))
 - `sensitive` (Attributes, Sensitive) This object mirrors the structure of the resource, providing view on the resource's [write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral/write-only) fields. It is a preferred way to define such fields as they are not stored in the state file. To use any field in write-only mode, do not set it in the main resource, instead set it in the `sensitive` object. Setting the field in the main resource will overwrite the field in the `sensitive` object at merging. (see [below for nested schema](#nestedatt--sensitive))
 - `shm_size_bytes` (Number) Shared memory size in bytes for the endpoint's container.

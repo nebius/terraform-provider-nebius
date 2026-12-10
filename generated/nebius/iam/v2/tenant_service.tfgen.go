@@ -98,6 +98,12 @@ func (r *serviceTenant) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"tenant_state": schema.StringAttribute{
@@ -118,7 +124,11 @@ func (r *serviceTenant) StatusMessage() proto.Message {
 	return &v2.TenantStatus{}
 }
 
-var fieldNameMapTenant = map[string]map[string]string{}
+var fieldNameMapTenant = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceTenant) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapTenant

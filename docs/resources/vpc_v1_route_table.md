@@ -33,6 +33,11 @@ and contains rules for routing traffic to different destinations.
    Common resource metadata. (see [below for nested schema](#nestedatt--metadata))
 - `name` (String) Human-readable name for the resource.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 
 ### Read-Only
 

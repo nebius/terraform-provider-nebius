@@ -133,6 +133,11 @@ resource "nebius_compute_v1_instance" "vm" {
    - `RECOVER`
    - `FAIL`
    - `ALWAYS`
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 - `reservation_policy` (Attributes) (see [below for nested schema](#nestedatt--reservation_policy))
 - `secondary_disks` (Attributes List) :
 

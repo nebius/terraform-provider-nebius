@@ -37,6 +37,11 @@ resource "nebius_mysterybox_v1_secret" "app" {
 - `name` (String) Human-readable name for the resource.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
 - `primary_version_id` (String) Specifies the primary version of the secret to update its payload. This parameter should only be provided during update operations.
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 - `secret_version` (Attributes) :
 
    Secret's version specification, defines the secret version, including its payload. This parameter must be specified only during create
