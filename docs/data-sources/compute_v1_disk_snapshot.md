@@ -11,11 +11,12 @@ description: |-
   }
   
   Retrieve by Name
-  To retrieve by name, fill in only the name and parent_id fields:
+  To retrieve by name, fill in only the name and parent_id fields and optionally region:
   
   data ... {
       name      = "your name"
       parent_id = "data-source-parent-id"
+      region    = "region"
   }
   
   DiskSnapshot resource
@@ -39,12 +40,13 @@ data ... {
 
 ##### Retrieve by Name
 
-To retrieve by name, fill in only the `name` and `parent_id` fields:
+To retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:
 
 ```hcl
 data ... {
     name      = "your name"
     parent_id = "data-source-parent-id"
+    region    = "region"
 }
 ```
 
@@ -61,6 +63,11 @@ DiskSnapshot resource
 - `id` (String) Identifier for the resource, unique for its resource type.
 - `name` (String) Human-readable name for the resource.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 
 ### Read-Only
 

@@ -59,6 +59,11 @@ resource "nebius_msp_mlflow_v1alpha1_cluster" "mlflow" {
 - `network_id` (String) ID of the vpc network.
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
 - `public_access` (Boolean) Either make cluster public accessible or accessible only via private VPC.
+- `region` (String) :
+
+   Resource region, such as `eu-north1` or `us-central1`.
+   Applicable when `parent_id` is a project ID.
+   If omitted, the project's default region is used.
 - `sensitive` (Attributes, Sensitive) This object mirrors the structure of the resource, providing view on the resource's [write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral/write-only) fields. It is a preferred way to define such fields as they are not stored in the state file. To use any field in write-only mode, do not set it in the main resource, instead set it in the `sensitive` object. Setting the field in the main resource will overwrite the field in the `sensitive` object at merging. (see [below for nested schema](#nestedatt--sensitive))
 - `size` (String) :
 

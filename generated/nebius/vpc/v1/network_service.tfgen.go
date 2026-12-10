@@ -110,6 +110,12 @@ func (r *serviceNetwork) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"ipv4_private_pools": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"pools": schema.ListNestedAttribute{
@@ -165,7 +171,7 @@ func (r *serviceNetwork) DataSourceSchema() schema.Schema {
 				MarkdownDescription: "Status of the network.",
 			},
 		},
-		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n}\n```\n\n\nDefines a Network, which serves as a virtual representation of a traditional LAN\nwithin a cloud environment.\nNetworks facilitate communication between subnets.",
+		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n    region    = \"region\"\n}\n```\n\n\nDefines a Network, which serves as a virtual representation of a traditional LAN\nwithin a cloud environment.\nNetworks facilitate communication between subnets.",
 	}
 	return ret
 }
@@ -230,6 +236,16 @@ func (r *serviceNetwork) ResourceSchema() schema1.Schema {
 				Optional:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 				PlanModifiers:       []planmodifier.Map{},
+			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
@@ -333,7 +349,11 @@ func (r *serviceNetwork) StatusMessage() proto.Message {
 	return &v11.NetworkStatus{}
 }
 
-var fieldNameMapNetwork = map[string]map[string]string{}
+var fieldNameMapNetwork = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceNetwork) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapNetwork
@@ -365,6 +385,20 @@ func (r *serviceNetwork) GetByName(ctx context.Context, name, parentID string) (
 	req := &v11.GetNetworkByNameRequest{
 		Name:     name,
 		ParentId: parentID,
+	}
+	reqCtx := &requestcontext.Context{}
+	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
+	if err != nil {
+		return nil, nil, nil, reqCtx, fmt.Errorf("service get by name: %w", err)
+	}
+	return res.Metadata, res.Spec, res.Status, reqCtx, nil
+}
+func (r *serviceNetwork) GetByNameWithRegion(ctx context.Context, name, parentID, region string) (*v1.ResourceMetadata, proto.Message, proto.Message, *requestcontext.Context, error) {
+	service := v12.NewNetworkService(r.provider.SDK())
+	req := &v11.GetNetworkByNameRequest{
+		Name:     name,
+		ParentId: parentID,
+		Region:   region,
 	}
 	reqCtx := &requestcontext.Context{}
 	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
@@ -469,6 +503,11 @@ func (r *simpleDataSourceDefaultNetwork) DataSourceSchema() schema.Schema {
 				Required:            true,
 				MarkdownDescription: "ID of the parent project.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Region in which to search for the resource, such as `eu-north1` or\n   `us-central1`.\n",
+			},
 			"network": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"metadata": schema.SingleNestedAttribute{
@@ -519,6 +558,12 @@ func (r *simpleDataSourceDefaultNetwork) DataSourceSchema() schema.Schema {
 								Computed:            true,
 								Optional:            true,
 								MarkdownDescription: "Labels associated with the resource.",
+							},
+							"region": schema.StringAttribute{
+								Validators:          []validator.String{},
+								Computed:            true,
+								Optional:            true,
+								MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
 							},
 						},
 						Validators:          []validator.Object{},
@@ -672,6 +717,12 @@ func (r *simpleDataSourceDefaultNetwork) DataSourceSchema() schema.Schema {
 								Computed:            true,
 								Optional:            true,
 								MarkdownDescription: "Labels associated with the resource.",
+							},
+							"region": schema.StringAttribute{
+								Validators:          []validator.String{},
+								Computed:            true,
+								Optional:            true,
+								MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
 							},
 						},
 						Validators:          []validator.Object{},
@@ -941,7 +992,11 @@ func (r *simpleDataSourceDefaultNetwork) DataSourceSchema() schema.Schema {
 	}
 }
 
-var fieldNameMapDataSourceDefaultNetwork = map[string]map[string]string{}
+var fieldNameMapDataSourceDefaultNetwork = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *simpleDataSourceDefaultNetwork) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapDataSourceDefaultNetwork

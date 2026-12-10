@@ -196,6 +196,16 @@ func (r *serviceAccessPermit) ResourceSchema() schema1.Schema {
 					mapplanmodifier.RequiresReplace(),
 				},
 			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
 				ElementType:         types.StringType,
@@ -240,7 +250,11 @@ func (r *serviceAccessPermit) StatusMessage() proto.Message {
 	return &v11.AccessPermitStatus{}
 }
 
-var fieldNameMapAccessPermit = map[string]map[string]string{}
+var fieldNameMapAccessPermit = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceAccessPermit) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapAccessPermit

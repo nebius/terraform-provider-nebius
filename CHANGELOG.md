@@ -2,6 +2,157 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.97 (December 10, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.105`.
+
+IMPROVEMENTS:
+
+* Changed attributes for resource [nebius_ai_v1_endpoint](./docs/resources/ai_v1_endpoint.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_applications_v1alpha1_k8s_release](./docs/resources/applications_v1alpha1_k8s_release.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_billing_v1_pricing_policy](./docs/resources/billing_v1_pricing_policy.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_disk](./docs/resources/compute_v1_disk.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_disk_snapshot](./docs/resources/compute_v1_disk_snapshot.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_filesystem](./docs/resources/compute_v1_filesystem.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_gpu_cluster](./docs/resources/compute_v1_gpu_cluster.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_instance](./docs/resources/compute_v1_instance.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_compute_v1_nvl_instance_group](./docs/resources/compute_v1_nvl_instance_group.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_dns_v1_zone](./docs/resources/dns_v1_zone.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_access_permit](./docs/resources/iam_v1_access_permit.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_auth_public_key](./docs/resources/iam_v1_auth_public_key.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_federated_credentials](./docs/resources/iam_v1_federated_credentials.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_federation](./docs/resources/iam_v1_federation.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_federation_certificate](./docs/resources/iam_v1_federation_certificate.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_group](./docs/resources/iam_v1_group.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_group_membership](./docs/resources/iam_v1_group_membership.md):
+    * Added: `region`, `status.group_member_metadata.region`
+* Changed attributes for resource [nebius_iam_v1_invitation](./docs/resources/iam_v1_invitation.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v1_service_account](./docs/resources/iam_v1_service_account.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_iam_v2_access_key](./docs/resources/iam_v2_access_key.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_kms_v1_asymmetric_key](./docs/resources/kms_v1_asymmetric_key.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_kms_v1_symmetric_key](./docs/resources/kms_v1_symmetric_key.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_mk8s_v1_cluster](./docs/resources/mk8s_v1_cluster.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_msp_mlflow_v1alpha1_cluster](./docs/resources/msp_mlflow_v1alpha1_cluster.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_msp_postgresql_v1alpha1_cluster](./docs/resources/msp_postgresql_v1alpha1_cluster.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_mysterybox_v1_secret](./docs/resources/mysterybox_v1_secret.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_registry_v1_registry](./docs/resources/registry_v1_registry.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_secretstash_v1_secret](./docs/resources/secretstash_v1_secret.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_storage_v1_bucket](./docs/resources/storage_v1_bucket.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_storage_v1_transfer](./docs/resources/storage_v1_transfer.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_tunnel_v1_tunnel](./docs/resources/tunnel_v1_tunnel.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_allocation](./docs/resources/vpc_v1_allocation.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_network](./docs/resources/vpc_v1_network.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_pool](./docs/resources/vpc_v1_pool.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_route_table](./docs/resources/vpc_v1_route_table.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_security_group](./docs/resources/vpc_v1_security_group.md):
+    * Added: `region`
+* Changed attributes for resource [nebius_vpc_v1_subnet](./docs/resources/vpc_v1_subnet.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_ai_v1_endpoint](./docs/data-sources/ai_v1_endpoint.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_billing_v1_pricing_policy](./docs/data-sources/billing_v1_pricing_policy.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_disk](./docs/data-sources/compute_v1_disk.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_disk_snapshot](./docs/data-sources/compute_v1_disk_snapshot.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_filesystem](./docs/data-sources/compute_v1_filesystem.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_gpu_cluster](./docs/data-sources/compute_v1_gpu_cluster.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_image](./docs/data-sources/compute_v1_image.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_instance](./docs/data-sources/compute_v1_instance.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_compute_v1_nvl_instance_group](./docs/data-sources/compute_v1_nvl_instance_group.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_dns_v1_zone](./docs/data-sources/dns_v1_zone.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v1_auth_public_key](./docs/data-sources/iam_v1_auth_public_key.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v1_federated_credentials](./docs/data-sources/iam_v1_federated_credentials.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v1_federation](./docs/data-sources/iam_v1_federation.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v1_group](./docs/data-sources/iam_v1_group.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v1_service_account](./docs/data-sources/iam_v1_service_account.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v2_access_key](./docs/data-sources/iam_v2_access_key.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_iam_v2_tenant](./docs/data-sources/iam_v2_tenant.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_kms_v1_asymmetric_key](./docs/data-sources/kms_v1_asymmetric_key.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_kms_v1_symmetric_key](./docs/data-sources/kms_v1_symmetric_key.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_mk8s_v1_cluster](./docs/data-sources/mk8s_v1_cluster.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_msp_mlflow_v1alpha1_cluster](./docs/data-sources/msp_mlflow_v1alpha1_cluster.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_msp_postgresql_v1alpha1_cluster](./docs/data-sources/msp_postgresql_v1alpha1_cluster.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_mysterybox_v1_secret](./docs/data-sources/mysterybox_v1_secret.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_registry_v1_registry](./docs/data-sources/registry_v1_registry.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_secretstash_v1_secret](./docs/data-sources/secretstash_v1_secret.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_storage_v1_bucket](./docs/data-sources/storage_v1_bucket.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_storage_v1_transfer](./docs/data-sources/storage_v1_transfer.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_allocation](./docs/data-sources/vpc_v1_allocation.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_default_network](./docs/data-sources/vpc_v1_default_network.md):
+    * Added: `network.metadata.region`, `region`, `subnet.metadata.region`
+* Changed attributes for data source [nebius_vpc_v1_network](./docs/data-sources/vpc_v1_network.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_pool](./docs/data-sources/vpc_v1_pool.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_route_table](./docs/data-sources/vpc_v1_route_table.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_security_group](./docs/data-sources/vpc_v1_security_group.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_vpc_v1_subnet](./docs/data-sources/vpc_v1_subnet.md):
+    * Added: `region`
+
 ## 0.6.96 (December 9, 2026)
 
 NOTES:

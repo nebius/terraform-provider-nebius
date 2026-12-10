@@ -110,6 +110,12 @@ func (r *serviceRegistry) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"description": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "",
@@ -137,7 +143,7 @@ func (r *serviceRegistry) DataSourceSchema() schema.Schema {
 				MarkdownDescription: "This is filled in by the server and reports the current state of the system.",
 			},
 		},
-		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n}\n```\n",
+		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n    region    = \"region\"\n}\n```\n",
 	}
 	return ret
 }
@@ -203,6 +209,16 @@ func (r *serviceRegistry) ResourceSchema() schema1.Schema {
 				MarkdownDescription: "Labels associated with the resource.",
 				PlanModifiers:       []planmodifier.Map{},
 			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
 				ElementType:         types.StringType,
@@ -258,7 +274,11 @@ func (r *serviceRegistry) StatusMessage() proto.Message {
 	return &v11.RegistryStatus{}
 }
 
-var fieldNameMapRegistry = map[string]map[string]string{}
+var fieldNameMapRegistry = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceRegistry) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapRegistry
@@ -290,6 +310,20 @@ func (r *serviceRegistry) GetByName(ctx context.Context, name, parentID string) 
 	req := &v1.GetByNameRequest{
 		Name:     name,
 		ParentId: parentID,
+	}
+	reqCtx := &requestcontext.Context{}
+	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
+	if err != nil {
+		return nil, nil, nil, reqCtx, fmt.Errorf("service get by name: %w", err)
+	}
+	return res.Metadata, res.Spec, res.Status, reqCtx, nil
+}
+func (r *serviceRegistry) GetByNameWithRegion(ctx context.Context, name, parentID, region string) (*v1.ResourceMetadata, proto.Message, proto.Message, *requestcontext.Context, error) {
+	service := v12.NewRegistryService(r.provider.SDK())
+	req := &v1.GetByNameRequest{
+		Name:     name,
+		ParentId: parentID,
+		Region:   region,
 	}
 	reqCtx := &requestcontext.Context{}
 	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)

@@ -114,6 +114,12 @@ func (r *serviceInstance) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"service_account_id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: ":\n\n   Unique identifier of the service account associated with this instance.\n   For details, see https://docs.nebius.com/iam/service-accounts/manage\n",
@@ -664,7 +670,7 @@ func (r *serviceInstance) DataSourceSchema() schema.Schema {
 				MarkdownDescription: "",
 			},
 		},
-		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n}\n```\n",
+		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n    region    = \"region\"\n}\n```\n",
 	}
 	return ret
 }
@@ -729,6 +735,16 @@ func (r *serviceInstance) ResourceSchema() schema1.Schema {
 				Optional:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 				PlanModifiers:       []planmodifier.Map{},
+			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
@@ -1762,7 +1778,11 @@ func (r *serviceInstance) StatusMessage() proto.Message {
 	return &v11.InstanceStatus{}
 }
 
-var fieldNameMapInstance = map[string]map[string]string{}
+var fieldNameMapInstance = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceInstance) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapInstance
@@ -1794,6 +1814,20 @@ func (r *serviceInstance) GetByName(ctx context.Context, name, parentID string) 
 	req := &v1.GetByNameRequest{
 		Name:     name,
 		ParentId: parentID,
+	}
+	reqCtx := &requestcontext.Context{}
+	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
+	if err != nil {
+		return nil, nil, nil, reqCtx, fmt.Errorf("service get by name: %w", err)
+	}
+	return res.Metadata, res.Spec, res.Status, reqCtx, nil
+}
+func (r *serviceInstance) GetByNameWithRegion(ctx context.Context, name, parentID, region string) (*v1.ResourceMetadata, proto.Message, proto.Message, *requestcontext.Context, error) {
+	service := v12.NewInstanceService(r.provider.SDK())
+	req := &v1.GetByNameRequest{
+		Name:     name,
+		ParentId: parentID,
+		Region:   region,
 	}
 	reqCtx := &requestcontext.Context{}
 	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)

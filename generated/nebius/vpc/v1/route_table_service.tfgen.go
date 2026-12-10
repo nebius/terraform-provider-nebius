@@ -110,6 +110,12 @@ func (r *serviceRouteTable) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "Labels associated with the resource.",
 			},
+			"region": schema.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+			},
 			"network_id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "ID of the VPC network this route table belongs to.",
@@ -140,7 +146,7 @@ func (r *serviceRouteTable) DataSourceSchema() schema.Schema {
 				MarkdownDescription: "Current status of the route table.",
 			},
 		},
-		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n}\n```\n\n\nRouteTable represents a routing configuration for a VPC network.\nEach route table can be associated with multiple subnets\nand contains rules for routing traffic to different destinations.",
+		MarkdownDescription: "#### Retrieving the Data Source\n\nThis data source can be retrieved by one of ID or name.\n\n##### Retrieve by ID\n\nTo retrieve by ID, fill in only the `id` field:\n\n```hcl\ndata ... {\n    id = \"your-ID\"\n}\n```\n\n##### Retrieve by Name\n\nTo retrieve by name, fill in only the `name` and `parent_id` fields and optionally `region`:\n\n```hcl\ndata ... {\n    name      = \"your name\"\n    parent_id = \"data-source-parent-id\"\n    region    = \"region\"\n}\n```\n\n\nRouteTable represents a routing configuration for a VPC network.\nEach route table can be associated with multiple subnets\nand contains rules for routing traffic to different destinations.",
 	}
 	return ret
 }
@@ -206,6 +212,16 @@ func (r *serviceRouteTable) ResourceSchema() schema1.Schema {
 				MarkdownDescription: "Labels associated with the resource.",
 				PlanModifiers:       []planmodifier.Map{},
 			},
+			"region": schema1.StringAttribute{
+				Validators:          []validator.String{},
+				Computed:            true,
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Resource region, such as `eu-north1` or `us-central1`.\n   Applicable when `parent_id` is a project ID.\n   If omitted, the project's default region is used.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplaceIfConfigured(),
+					stringplanmodifier.UseStateForUnknown(),
+				},
+			},
 			"labels_all": schema1.MapAttribute{
 				Computed:            true,
 				ElementType:         types.StringType,
@@ -268,7 +284,11 @@ func (r *serviceRouteTable) StatusMessage() proto.Message {
 	return &v11.RouteTableStatus{}
 }
 
-var fieldNameMapRouteTable = map[string]map[string]string{}
+var fieldNameMapRouteTable = map[string]map[string]string{
+	"nebius.common.v1.ResourceMetadata": map[string]string{
+		"region": "region",
+	},
+}
 
 func (r *serviceRouteTable) FieldNameMap() map[string]map[string]string {
 	return fieldNameMapRouteTable
@@ -300,6 +320,20 @@ func (r *serviceRouteTable) GetByName(ctx context.Context, name, parentID string
 	req := &v11.GetRouteTableByNameRequest{
 		Name:     name,
 		ParentId: parentID,
+	}
+	reqCtx := &requestcontext.Context{}
+	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
+	if err != nil {
+		return nil, nil, nil, reqCtx, fmt.Errorf("service get by name: %w", err)
+	}
+	return res.Metadata, res.Spec, res.Status, reqCtx, nil
+}
+func (r *serviceRouteTable) GetByNameWithRegion(ctx context.Context, name, parentID, region string) (*v1.ResourceMetadata, proto.Message, proto.Message, *requestcontext.Context, error) {
+	service := v12.NewRouteTableService(r.provider.SDK())
+	req := &v11.GetRouteTableByNameRequest{
+		Name:     name,
+		ParentId: parentID,
+		Region:   region,
 	}
 	reqCtx := &requestcontext.Context{}
 	res, err := service.GetByName(ctx, req, reqCtx.MainRequestOptions()...)
