@@ -128,7 +128,7 @@ func (r *serviceFederatedCredentials) DataSourceSchema() schema.Schema {
 					},
 				},
 				Computed:            true,
-				MarkdownDescription: ":\n\n   #### Inner value description\n   \n   The OIDC provider does not have to be a full OIDC provider, but it must expose\n   OIDC discovery metadata at the \"/.well-known/openid-configuration\" endpoint.\n   The discovery metadata must contain \"jwks_uri\", which points to the JSON Web\n   Key Set (JWKS). The JWKS contains public keys used to verify JSON\n   Web Tokens (JWTs) issued by the identity provider.\n",
+				MarkdownDescription: ":\n\n   #### Inner value description\n   \n   The OIDC provider does not have to be a full OIDC provider, but it must expose\n   OIDC discovery metadata at the \"/.well-known/openid-configuration\" endpoint.\n   The discovery metadata must contain \"jwks_uri\", which points to the JSON Web\n   Key Set (JWKS). The JWKS contains public keys used to verify JSON\n   Web Tokens (JWTs) issued by the identity provider.\n   \n   JWKS limits depend on how the keys are provided:\n   - Fetched from jwks_uri: responses must not exceed 1 MB.\n     The service retains the first 100 keys and discards the rest.\n   - Supplied in jwk_set_json: the JSON must not exceed 1 MB\n     or contain more than 20 keys.\n   \n   For either source, the service verifies JWT signatures using only\n   RS256 with RSA keys at least 2048 bits.\n",
 			},
 			"federated_subject_id": schema.StringAttribute{
 				Computed:            true,
@@ -242,7 +242,7 @@ func (r *serviceFederatedCredentials) ResourceSchema() schema1.Schema {
 				},
 				Validators:          []validator.Object{},
 				Optional:            true,
-				MarkdownDescription: ":\n\n   #### Inner value description\n   \n   The OIDC provider does not have to be a full OIDC provider, but it must expose\n   OIDC discovery metadata at the \"/.well-known/openid-configuration\" endpoint.\n   The discovery metadata must contain \"jwks_uri\", which points to the JSON Web\n   Key Set (JWKS). The JWKS contains public keys used to verify JSON\n   Web Tokens (JWTs) issued by the identity provider.\n",
+				MarkdownDescription: ":\n\n   #### Inner value description\n   \n   The OIDC provider does not have to be a full OIDC provider, but it must expose\n   OIDC discovery metadata at the \"/.well-known/openid-configuration\" endpoint.\n   The discovery metadata must contain \"jwks_uri\", which points to the JSON Web\n   Key Set (JWKS). The JWKS contains public keys used to verify JSON\n   Web Tokens (JWTs) issued by the identity provider.\n   \n   JWKS limits depend on how the keys are provided:\n   - Fetched from jwks_uri: responses must not exceed 1 MB.\n     The service retains the first 100 keys and discards the rest.\n   - Supplied in jwk_set_json: the JSON must not exceed 1 MB\n     or contain more than 20 keys.\n   \n   For either source, the service verifies JWT signatures using only\n   RS256 with RSA keys at least 2048 bits.\n",
 				PlanModifiers:       []planmodifier.Object{},
 			},
 			"federated_subject_id": schema1.StringAttribute{

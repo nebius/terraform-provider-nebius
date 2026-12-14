@@ -189,12 +189,12 @@ func (r *serviceStream) DataSourceSchema() schema.Schema {
 					},
 					"last_error_message": schema.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: "last error message when state = ERROR",
+						MarkdownDescription: "last error message when state = ERROR. A stream disabled in state = ERROR keeps it.",
 					},
 					"error_since": schema.StringAttribute{
 						CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
 						Computed:            true,
-						MarkdownDescription: ":\n\n   time the stream entered state = ERROR; unset in other states\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
+						MarkdownDescription: ":\n\n   time the stream entered state = ERROR. A stream disabled in state = ERROR keeps it. Unset in other states.\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
 					},
 					"object_storage_bucket_id": schema.StringAttribute{
 						Computed:            true,
@@ -412,13 +412,13 @@ func (r *serviceStream) ResourceSchema() schema1.Schema {
 					},
 					"last_error_message": schema1.StringAttribute{
 						Computed:            true,
-						MarkdownDescription: "last error message when state = ERROR",
+						MarkdownDescription: "last error message when state = ERROR. A stream disabled in state = ERROR keeps it.",
 						PlanModifiers:       []planmodifier.String{},
 					},
 					"error_since": schema1.StringAttribute{
 						CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
 						Computed:            true,
-						MarkdownDescription: ":\n\n   time the stream entered state = ERROR; unset in other states\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
+						MarkdownDescription: ":\n\n   time the stream entered state = ERROR. A stream disabled in state = ERROR keeps it. Unset in other states.\n   \n   A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`\n",
 						PlanModifiers:       []planmodifier.String{},
 					},
 					"object_storage_bucket_id": schema1.StringAttribute{
