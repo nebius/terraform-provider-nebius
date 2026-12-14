@@ -40,7 +40,16 @@ description: |-
    OIDC discovery metadata at the "/.well-known/openid-configuration" endpoint.
    The discovery metadata must contain "jwks_uri", which points to the JSON Web
    Key Set (JWKS). The JWKS contains public keys used to verify JSON
-   Web Tokens (JWTs) issued by the identity provider. (see [below for nested schema](#nestedatt--oidc_provider))
+   Web Tokens (JWTs) issued by the identity provider.
+   
+   JWKS limits depend on how the keys are provided:
+   - Fetched from jwks_uri: responses must not exceed 1 MB.
+     The service retains the first 100 keys and discards the rest.
+   - Supplied in jwk_set_json: the JSON must not exceed 1 MB
+     or contain more than 20 keys.
+   
+   For either source, the service verifies JWT signatures using only
+   RS256 with RSA keys at least 2048 bits. (see [below for nested schema](#nestedatt--oidc_provider))
 - `parent_id` (String) Identifier of the parent resource to which the resource belongs.
 - `region` (String) :
 

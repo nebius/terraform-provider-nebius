@@ -153,10 +153,10 @@ Read-Only:
 
 - `error_since` (String) :
 
-   time the stream entered state = ERROR; unset in other states
+   time the stream entered state = ERROR. A stream disabled in state = ERROR keeps it. Unset in other states.
    
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
-- `last_error_message` (String) last error message when state = ERROR
+- `last_error_message` (String) last error message when state = ERROR. A stream disabled in state = ERROR keeps it.
 - `object_storage_bucket_id` (String) ID of the destination Object Storage bucket. The service resolves it from `spec.sink.object_storage` on create.
 - `state` (String) :
 
