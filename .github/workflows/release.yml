@@ -129,6 +129,45 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  check-registry:
+    name: Check Terraform Registry publication
+    needs: [prepare-release, goreleaser]
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 25
+    steps:
+      - name: Wait for the released version in the Terraform Registry
+        env:
+          VERSION: ${{ needs.prepare-release.outputs.version }}
+        run: |
+          url="https://registry.terraform.io/v1/providers/nebius/nebius/$VERSION"
+          # Check immediately, then after 30 seconds and at 1, 2, 5, 10, and 20 minutes.
+          for delay in 0 30 30 60 180 300 600; do
+            sleep "$delay"
+            if curl --fail --silent --show-error --max-time 15 "$url" |
+              jq -e --arg version "$VERSION" '.version == $version' >/dev/null; then
+              echo "Terraform Registry lists nebius/nebius $VERSION."
+              exit 0
+            fi
+          done
+          echo "::error::Could not verify nebius/nebius $VERSION in the Terraform Registry."
+          exit 1
+        shell: bash
+
+      - name: Notify Slack if the registry check fails
+        if: ${{ failure() && !env.ACT }}
+        uses: slackapi/slack-github-action@v3.0.3
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_OAUTH_TOKEN }}
+          payload: |
+            channel: ${{ secrets.SLACK_CHANNEL }}
+            text: |
+              🚨 GitHub published <${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.prepare-release.outputs.version_tag }}|${{ github.repository }} ${{ needs.prepare-release.outputs.version_tag }}>.
+              Could not verify this version in the Terraform Registry after 20 minutes.
+              <https://app.terraform.io/app/nebius/registry/public-namespaces/nebius/providers|Open HCP Terraform> → nebius/nebius → … → Resync provider
+              <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View run>
+
   notify-slack-on-release-failure:
     name: Notify Slack on release failure
     if: ${{ always() && contains(needs.*.result, 'failure') }}
