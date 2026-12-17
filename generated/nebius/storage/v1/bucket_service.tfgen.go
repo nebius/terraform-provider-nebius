@@ -65,7 +65,13 @@ func (r *serviceBucket) DataSourceSchema() schema.Schema {
 	ret := schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"metadata": schema.SingleNestedAttribute{
-				Attributes:          map[string]schema.Attribute{},
+				Attributes: map[string]schema.Attribute{
+					"service_labels": schema.MapAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Labels assigned to this resource by API service(s).\n   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.\n   \n   Service labels MUST NOT be used as security attributes.\n   Orchestration SHOULD NOT rely on service labels _alone_.\n   \n   The following service labels MAY be present:\n   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., \"dns\".\n     You SHOULD NOT update or delete this resource directly.\n   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., \"computeinstance-...\"\n     To update or delete this resource, you SHOULD use the directly managing resource.\n   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.\n     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.\n",
+					},
+				},
 				Computed:            true,
 				MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Common resource metadata.\n",
 			},
@@ -93,7 +99,7 @@ func (r *serviceBucket) DataSourceSchema() schema.Schema {
 			},
 			"resource_version": schema.Int64Attribute{
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n   Service allows zero value or current.\n",
+				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n",
 			},
 			"created_at": schema.StringAttribute{
 				CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
@@ -438,6 +444,32 @@ func (r *serviceBucket) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: ":\n\n   Specifies which requests are included in Last Access tracking, if Last Access tracking is enabled.\n   It does not itself enable Last Access tracking.\n   A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.\n   \n   #### Inner value description\n   \n   Specifies which requests are included in Last Access tracking.\n",
 			},
+			"smart_cache": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:            true,
+						MarkdownDescription: "Smart cache id to be used for caching bucket's blobs.",
+					},
+					"rules": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"path": schema.StringAttribute{
+									Computed:            true,
+									MarkdownDescription: ":\n\n   Path GLOB to enable the cache for.\n   Example: \"cached/directory/*.lancedb\" matches all .lancedb files under the cached/directory directory.\n",
+								},
+							},
+						},
+						Computed:            true,
+						MarkdownDescription: ":\n\n   List of rules defining caching behavior. When rules is empty, all blobs\n   will be cached.\n",
+					},
+					"enabled": schema.BoolAttribute{
+						Computed:            true,
+						MarkdownDescription: "Enables caching.",
+					},
+				},
+				Computed:            true,
+				MarkdownDescription: ":\n\n   Smart cache configuration for a bucket. Defines which cache to use and a rule to determine whether object\n   must be cached at all.\n",
+			},
 			"read_optimized": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"metadata_cache": schema.SingleNestedAttribute{
@@ -599,7 +631,14 @@ func (r *serviceBucket) ResourceSchema() schema1.Schema {
 	ret := schema1.Schema{
 		Attributes: map[string]schema1.Attribute{
 			"metadata": schema1.SingleNestedAttribute{
-				Attributes:          map[string]schema1.Attribute{},
+				Attributes: map[string]schema1.Attribute{
+					"service_labels": schema1.MapAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Labels assigned to this resource by API service(s).\n   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.\n   \n   Service labels MUST NOT be used as security attributes.\n   Orchestration SHOULD NOT rely on service labels _alone_.\n   \n   The following service labels MAY be present:\n   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., \"dns\".\n     You SHOULD NOT update or delete this resource directly.\n   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., \"computeinstance-...\"\n     To update or delete this resource, you SHOULD use the directly managing resource.\n   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.\n     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.\n",
+						PlanModifiers:       []planmodifier.Map{},
+					},
+				},
 				Validators:          []validator.Object{},
 				Computed:            true,
 				Optional:            true,
@@ -636,7 +675,7 @@ func (r *serviceBucket) ResourceSchema() schema1.Schema {
 			},
 			"resource_version": schema1.Int64Attribute{
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n   Service allows zero value or current.\n",
+				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n",
 				PlanModifiers:       []planmodifier.Int64{},
 			},
 			"created_at": schema1.StringAttribute{
@@ -1247,6 +1286,48 @@ func (r *serviceBucket) ResourceSchema() schema1.Schema {
 				Validators:          []validator.Object{},
 				Optional:            true,
 				MarkdownDescription: ":\n\n   Specifies which requests are included in Last Access tracking, if Last Access tracking is enabled.\n   It does not itself enable Last Access tracking.\n   A non-empty `last_access` overrides `lifecycle_configuration.last_access_filter`.\n   \n   #### Inner value description\n   \n   Specifies which requests are included in Last Access tracking.\n",
+				PlanModifiers:       []planmodifier.Object{},
+			},
+			"smart_cache": schema1.SingleNestedAttribute{
+				Attributes: map[string]schema1.Attribute{
+					"id": schema1.StringAttribute{
+						Validators: []validator.String{
+							validators.NIDValidator(),
+						},
+						Required:            true,
+						MarkdownDescription: "Smart cache id to be used for caching bucket's blobs.",
+						PlanModifiers:       []planmodifier.String{},
+					},
+					"rules": schema1.ListNestedAttribute{
+						NestedObject: schema1.NestedAttributeObject{
+							Attributes: map[string]schema1.Attribute{
+								"path": schema1.StringAttribute{
+									Validators: []validator.String{
+										validators.ProtoFieldValidator(&v11.BucketSpec_SmartCache_Rule{}, "path", "path", fieldNameMapBucket),
+									},
+									Optional:            true,
+									MarkdownDescription: ":\n\n   Path GLOB to enable the cache for.\n   Example: \"cached/directory/*.lancedb\" matches all .lancedb files under the cached/directory directory.\n",
+									PlanModifiers:       []planmodifier.String{},
+								},
+							},
+						},
+						Validators: []validator.List{
+							validators.ProtoFieldValidator(&v11.BucketSpec_SmartCache{}, "rules", "rules", fieldNameMapBucket),
+						},
+						Optional:            true,
+						MarkdownDescription: ":\n\n   List of rules defining caching behavior. When rules is empty, all blobs\n   will be cached.\n",
+						PlanModifiers:       []planmodifier.List{},
+					},
+					"enabled": schema1.BoolAttribute{
+						Validators:          []validator.Bool{},
+						Optional:            true,
+						MarkdownDescription: "Enables caching.",
+						PlanModifiers:       []planmodifier.Bool{},
+					},
+				},
+				Validators:          []validator.Object{},
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Smart cache configuration for a bucket. Defines which cache to use and a rule to determine whether object\n   must be cached at all.\n",
 				PlanModifiers:       []planmodifier.Object{},
 			},
 			"read_optimized": schema1.SingleNestedAttribute{

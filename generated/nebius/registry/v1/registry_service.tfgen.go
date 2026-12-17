@@ -65,7 +65,13 @@ func (r *serviceRegistry) DataSourceSchema() schema.Schema {
 	ret := schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"metadata": schema.SingleNestedAttribute{
-				Attributes:          map[string]schema.Attribute{},
+				Attributes: map[string]schema.Attribute{
+					"service_labels": schema.MapAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Labels assigned to this resource by API service(s).\n   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.\n   \n   Service labels MUST NOT be used as security attributes.\n   Orchestration SHOULD NOT rely on service labels _alone_.\n   \n   The following service labels MAY be present:\n   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., \"dns\".\n     You SHOULD NOT update or delete this resource directly.\n   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., \"computeinstance-...\"\n     To update or delete this resource, you SHOULD use the directly managing resource.\n   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.\n     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.\n",
+					},
+				},
 				Computed:            true,
 				MarkdownDescription: ":\n\n   This is metadata about the resource, such as its id, name, labels, etc.\n   This contains fields that may be updated both by the end user and the system.\n   \n   #### Inner value description\n   \n   Common resource metadata.\n",
 			},
@@ -93,7 +99,7 @@ func (r *serviceRegistry) DataSourceSchema() schema.Schema {
 			},
 			"resource_version": schema.Int64Attribute{
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n   Service allows zero value or current.\n",
+				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n",
 			},
 			"created_at": schema.StringAttribute{
 				CustomType:          wellknown.WellKnownByName("google.protobuf.Timestamp").Type().(basetypes.StringTypable),
@@ -124,6 +130,42 @@ func (r *serviceRegistry) DataSourceSchema() schema.Schema {
 				Computed:            true,
 				MarkdownDescription: "",
 			},
+			"cleanup_policy": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"rules": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"expire_after_creation": schema.SingleNestedAttribute{
+									Attributes: map[string]schema.Attribute{
+										"duration": schema.StringAttribute{
+											CustomType:          wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+											Computed:            true,
+											MarkdownDescription: "Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.",
+										},
+									},
+									Computed:            true,
+									MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Deletes an image after a period from its creation time.\n   \n   *Cannot be set alongside expire_after_last_access.*\n",
+								},
+								"expire_after_last_access": schema.SingleNestedAttribute{
+									Attributes: map[string]schema.Attribute{
+										"duration": schema.StringAttribute{
+											CustomType:          wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+											Computed:            true,
+											MarkdownDescription: "Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.",
+										},
+									},
+									Computed:            true,
+									MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Deletes an image after a period from its last access time.\n   \n   *Cannot be set alongside expire_after_creation.*\n",
+								},
+							},
+						},
+						Computed:            true,
+						MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Defines one cleanup strategy.\n",
+					},
+				},
+				Computed:            true,
+				MarkdownDescription: ":\n\n   Controls automatic image cleanup. The service keeps all images if this field is not set.\n   \n   #### Inner value description\n   \n   Defines automatic cleanup for images in the registry.\n",
+			},
 			"status": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"state": schema.StringAttribute{
@@ -152,7 +194,14 @@ func (r *serviceRegistry) ResourceSchema() schema1.Schema {
 	ret := schema1.Schema{
 		Attributes: map[string]schema1.Attribute{
 			"metadata": schema1.SingleNestedAttribute{
-				Attributes:          map[string]schema1.Attribute{},
+				Attributes: map[string]schema1.Attribute{
+					"service_labels": schema1.MapAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Labels assigned to this resource by API service(s).\n   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.\n   \n   Service labels MUST NOT be used as security attributes.\n   Orchestration SHOULD NOT rely on service labels _alone_.\n   \n   The following service labels MAY be present:\n   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., \"dns\".\n     You SHOULD NOT update or delete this resource directly.\n   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., \"computeinstance-...\"\n     To update or delete this resource, you SHOULD use the directly managing resource.\n   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.\n     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.\n",
+						PlanModifiers:       []planmodifier.Map{},
+					},
+				},
 				Validators:          []validator.Object{},
 				Computed:            true,
 				Optional:            true,
@@ -187,7 +236,7 @@ func (r *serviceRegistry) ResourceSchema() schema1.Schema {
 			},
 			"resource_version": schema1.Int64Attribute{
 				Computed:            true,
-				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n   Service allows zero value or current.\n",
+				MarkdownDescription: ":\n\n   Version of the resource for safe concurrent modifications and consistent reads.\n   Positive and monotonically increases on each resource spec change (but *not* on each change of the\n   resource's container(s) or status).\n",
 				PlanModifiers:       []planmodifier.Int64{},
 			},
 			"created_at": schema1.StringAttribute{
@@ -234,6 +283,70 @@ func (r *serviceRegistry) ResourceSchema() schema1.Schema {
 				Computed:            true,
 				MarkdownDescription: "",
 				PlanModifiers:       []planmodifier.Int64{},
+			},
+			"cleanup_policy": schema1.SingleNestedAttribute{
+				Attributes: map[string]schema1.Attribute{
+					"rules": schema1.ListNestedAttribute{
+						NestedObject: schema1.NestedAttributeObject{
+							Attributes: map[string]schema1.Attribute{
+								"expire_after_creation": schema1.SingleNestedAttribute{
+									Attributes: map[string]schema1.Attribute{
+										"duration": schema1.StringAttribute{
+											CustomType: wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+											Validators: []validator.String{
+												validators.ProtoFieldValidator(&v11.ExpireAfterCreation{}, "duration", "duration", fieldNameMapRegistry),
+											},
+											Optional:            true,
+											MarkdownDescription: "Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.",
+											PlanModifiers:       []planmodifier.String{},
+										},
+									},
+									Validators: []validator.Object{
+										validators.OneofValidator([]string{
+											"expire_after_creation",
+											"expire_after_last_access",
+										}, fieldNameMapRegistry),
+									},
+									Optional:            true,
+									MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Deletes an image after a period from its creation time.\n   \n   *Cannot be set alongside expire_after_last_access.*\n",
+									PlanModifiers:       []planmodifier.Object{},
+								},
+								"expire_after_last_access": schema1.SingleNestedAttribute{
+									Attributes: map[string]schema1.Attribute{
+										"duration": schema1.StringAttribute{
+											CustomType: wellknown.WellKnownByName("google.protobuf.Duration").Type().(basetypes.StringTypable),
+											Validators: []validator.String{
+												validators.ProtoFieldValidator(&v11.ExpireAfterLastAccess{}, "duration", "duration", fieldNameMapRegistry),
+											},
+											Optional:            true,
+											MarkdownDescription: "Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.",
+											PlanModifiers:       []planmodifier.String{},
+										},
+									},
+									Validators: []validator.Object{
+										validators.OneofValidator([]string{
+											"expire_after_creation",
+											"expire_after_last_access",
+										}, fieldNameMapRegistry),
+									},
+									Optional:            true,
+									MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Deletes an image after a period from its last access time.\n   \n   *Cannot be set alongside expire_after_creation.*\n",
+									PlanModifiers:       []planmodifier.Object{},
+								},
+							},
+						},
+						Validators: []validator.List{
+							validators.ProtoFieldValidator(&v11.CleanupPolicy{}, "rules", "rules", fieldNameMapRegistry),
+						},
+						Optional:            true,
+						MarkdownDescription: ":\n\n   #### Inner value description\n   \n   Defines one cleanup strategy.\n",
+						PlanModifiers:       []planmodifier.List{},
+					},
+				},
+				Validators:          []validator.Object{},
+				Optional:            true,
+				MarkdownDescription: ":\n\n   Controls automatic image cleanup. The service keeps all images if this field is not set.\n   \n   #### Inner value description\n   \n   Defines automatic cleanup for images in the registry.\n",
+				PlanModifiers:       []planmodifier.Object{},
 			},
 			"status": schema1.SingleNestedAttribute{
 				Attributes: map[string]schema1.Attribute{

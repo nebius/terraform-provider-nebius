@@ -23,6 +23,13 @@ resource "nebius_registry_v1_registry" "app" {
 
 ### Optional
 
+- `cleanup_policy` (Attributes) :
+
+   Controls automatic image cleanup. The service keeps all images if this field is not set.
+   
+   #### Inner value description
+   
+   Defines automatic cleanup for images in the registry. (see [below for nested schema](#nestedatt--cleanup_policy))
 - `description` (String)
 - `labels` (Map of String) Labels associated with the resource.
 - `metadata` (Attributes) :
@@ -56,7 +63,6 @@ resource "nebius_registry_v1_registry" "app" {
    Version of the resource for safe concurrent modifications and consistent reads.
    Positive and monotonically increases on each resource spec change (but *not* on each change of the
    resource's container(s) or status).
-   Service allows zero value or current.
 - `status` (Attributes) This is filled in by the server and reports the current state of the system. (see [below for nested schema](#nestedatt--status))
 - `updated_at` (String) :
 
@@ -64,8 +70,75 @@ resource "nebius_registry_v1_registry" "app" {
    
    A string representing a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ` or `YYYY-MM-DDTHH:MM:SS.SSS±HH:MM`
 
+<a id="nestedatt--cleanup_policy"></a>
+### Nested Schema for `cleanup_policy`
+
+Optional:
+
+- `rules` (Attributes List) :
+
+   #### Inner value description
+   
+   Defines one cleanup strategy. (see [below for nested schema](#nestedatt--cleanup_policy--rules))
+
+<a id="nestedatt--cleanup_policy--rules"></a>
+### Nested Schema for `cleanup_policy.rules`
+
+Optional:
+
+- `expire_after_creation` (Attributes) :
+
+   #### Inner value description
+   
+   Deletes an image after a period from its creation time.
+   
+   *Cannot be set alongside expire_after_last_access.* (see [below for nested schema](#nestedatt--cleanup_policy--rules--expire_after_creation))
+- `expire_after_last_access` (Attributes) :
+
+   #### Inner value description
+   
+   Deletes an image after a period from its last access time.
+   
+   *Cannot be set alongside expire_after_creation.* (see [below for nested schema](#nestedatt--cleanup_policy--rules--expire_after_last_access))
+
+<a id="nestedatt--cleanup_policy--rules--expire_after_creation"></a>
+### Nested Schema for `cleanup_policy.rules.expire_after_creation`
+
+Optional:
+
+- `duration` (String) Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.
+
+
+<a id="nestedatt--cleanup_policy--rules--expire_after_last_access"></a>
+### Nested Schema for `cleanup_policy.rules.expire_after_last_access`
+
+Optional:
+
+- `duration` (String) Duration as a string: possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as `300ms`, `-1.5h` or `2h45m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`, `d`.
+
+
+
+
 <a id="nestedatt--metadata"></a>
 ### Nested Schema for `metadata`
+
+Read-Only:
+
+- `service_labels` (Map of String) :
+
+   Labels assigned to this resource by API service(s).
+   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.
+   
+   Service labels MUST NOT be used as security attributes.
+   Orchestration SHOULD NOT rely on service labels _alone_.
+   
+   The following service labels MAY be present:
+   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., "dns".
+     You SHOULD NOT update or delete this resource directly.
+   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., "computeinstance-..."
+     To update or delete this resource, you SHOULD use the directly managing resource.
+   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.
+     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.
 
 
 <a id="nestedatt--status"></a>
