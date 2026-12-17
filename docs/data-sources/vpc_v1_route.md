@@ -92,7 +92,6 @@ specifying the path that traffic should take based on destination addresses.
    Version of the resource for safe concurrent modifications and consistent reads.
    Positive and monotonically increases on each resource spec change (but *not* on each change of the
    resource's container(s) or status).
-   Service allows zero value or current.
 - `status` (Attributes) Current status of the route. (see [below for nested schema](#nestedatt--status))
 - `updated_at` (String) :
 
@@ -114,6 +113,24 @@ Read-Only:
 
 <a id="nestedatt--metadata"></a>
 ### Nested Schema for `metadata`
+
+Read-Only:
+
+- `service_labels` (Map of String) :
+
+   Labels assigned to this resource by API service(s).
+   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.
+   
+   Service labels MUST NOT be used as security attributes.
+   Orchestration SHOULD NOT rely on service labels _alone_.
+   
+   The following service labels MAY be present:
+   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., "dns".
+     You SHOULD NOT update or delete this resource directly.
+   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., "computeinstance-..."
+     To update or delete this resource, you SHOULD use the directly managing resource.
+   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.
+     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.
 
 
 <a id="nestedatt--next_hop"></a>

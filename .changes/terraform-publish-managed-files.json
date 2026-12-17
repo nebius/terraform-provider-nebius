@@ -152,6 +152,7 @@
     "generated/nebius/storage/v1/bucket_service.tfgen.go",
     "generated/nebius/storage/v1/inventory_service.tfgen.go",
     "generated/nebius/storage/v1/registry.tfgenx.go",
+    "generated/nebius/storage/v1/smart_cache_service.tfgen.go",
     "generated/nebius/storage/v1/transfer_service.tfgen.go",
     "generated/nebius/storage/v1alpha1.tfgen.go",
     "generated/nebius/storage/v1alpha1/registry.tfgenx.go",

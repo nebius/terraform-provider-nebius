@@ -149,7 +149,6 @@ data ... {
    Version of the resource for safe concurrent modifications and consistent reads.
    Positive and monotonically increases on each resource spec change (but *not* on each change of the
    resource's container(s) or status).
-   Service allows zero value or current.
 - `resources` (Attributes) :
 
    Specification of compute resources allocated to the instance.
@@ -410,6 +409,24 @@ Read-Only:
 
 <a id="nestedatt--metadata"></a>
 ### Nested Schema for `metadata`
+
+Read-Only:
+
+- `service_labels` (Map of String) :
+
+   Labels assigned to this resource by API service(s).
+   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.
+   
+   Service labels MUST NOT be used as security attributes.
+   Orchestration SHOULD NOT rely on service labels _alone_.
+   
+   The following service labels MAY be present:
+   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., "dns".
+     You SHOULD NOT update or delete this resource directly.
+   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., "computeinstance-..."
+     To update or delete this resource, you SHOULD use the directly managing resource.
+   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.
+     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.
 
 
 <a id="nestedatt--network_interfaces"></a>
@@ -792,6 +809,7 @@ Read-Only:
    Unique within instance's network interfaces
 - `public_ip_address` (Attributes) Effective Public IPv4 address (see [below for nested schema](#nestedatt--status--network_interfaces--public_ip_address))
 - `security_groups` (Attributes List) Effective security groups associated with the network interface. (see [below for nested schema](#nestedatt--status--network_interfaces--security_groups))
+- `subnet_id` (String) Subnet ID used by the interface, including when spec.subnet_id is omitted.
 
 <a id="nestedatt--status--network_interfaces--aliases"></a>
 ### Nested Schema for `status.network_interfaces.aliases`

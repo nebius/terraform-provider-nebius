@@ -155,7 +155,10 @@ data ... {
    Version of the resource for safe concurrent modifications and consistent reads.
    Positive and monotonically increases on each resource spec change (but *not* on each change of the
    resource's container(s) or status).
-   Service allows zero value or current.
+- `smart_cache` (Attributes) :
+
+   Smart cache configuration for a bucket. Defines which cache to use and a rule to determine whether object
+   must be cached at all. (see [below for nested schema](#nestedatt--smart_cache))
 - `status` (Attributes) (see [below for nested schema](#nestedatt--status))
 - `updated_at` (String) :
 
@@ -583,6 +586,24 @@ Read-Only:
 <a id="nestedatt--metadata"></a>
 ### Nested Schema for `metadata`
 
+Read-Only:
+
+- `service_labels` (Map of String) :
+
+   Labels assigned to this resource by API service(s).
+   Output-only: Read-only for API clients. API services MAY modify the labels between API calls.
+   
+   Service labels MUST NOT be used as security attributes.
+   Orchestration SHOULD NOT rely on service labels _alone_.
+   
+   The following service labels MAY be present:
+   * `nebius.com/managed-by-api-service-name` names the API service that manages this resource, e.g., "dns".
+     You SHOULD NOT update or delete this resource directly.
+   * `nebius.com/managed-by-resource-id` gives the ID of the API resource that directly manages this resource, e.g., "computeinstance-..."
+     To update or delete this resource, you SHOULD use the directly managing resource.
+   * `<service>.nebius.com/<label>` are service-specific labels, defined and documented by a particular API service.
+     E.g., `dns.nebius.com/vpc-network-id` contains VPC network ID for an automatically created DNS record.
+
 
 <a id="nestedatt--read_optimized"></a>
 ### Nested Schema for `read_optimized`
@@ -634,6 +655,30 @@ Read-Only:
    Path glob that selects objects for metadata caching.
    Example: "cached/directory/*.lancedb" matches .lancedb files in the cached/directory directory.
 
+
+
+
+<a id="nestedatt--smart_cache"></a>
+### Nested Schema for `smart_cache`
+
+Read-Only:
+
+- `enabled` (Boolean) Enables caching.
+- `id` (String) Smart cache id to be used for caching bucket's blobs.
+- `rules` (Attributes List) :
+
+   List of rules defining caching behavior. When rules is empty, all blobs
+   will be cached. (see [below for nested schema](#nestedatt--smart_cache--rules))
+
+<a id="nestedatt--smart_cache--rules"></a>
+### Nested Schema for `smart_cache.rules`
+
+Read-Only:
+
+- `path` (String) :
+
+   Path GLOB to enable the cache for.
+   Example: "cached/directory/*.lancedb" matches all .lancedb files under the cached/directory directory.
 
 
 
