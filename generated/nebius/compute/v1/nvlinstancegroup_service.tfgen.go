@@ -153,6 +153,14 @@ func (r *serviceNVLInstanceGroup) DataSourceSchema() schema.Schema {
 						Computed:            true,
 						MarkdownDescription: "Indicates whether there is an ongoing operation with any VM in the InstanceGroup",
 					},
+					"total_nodes_schedulable": schema.Int64Attribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Number of nodes in the rack that are healthy and can host a VM of this\n   group. Includes nodes that already run a VM of the group. Excludes nodes\n   under maintenance or otherwise unable to start a VM.\n",
+					},
+					"available_schedulable_nodes": schema.Int64Attribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Number of schedulable nodes that currently have no running VM and can host\n   a new one.\n",
+					},
 					"maintenance_event_id": schema.StringAttribute{
 						Computed:            true,
 						MarkdownDescription: ":\n\n   ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.\n   Empty if the group has no active maintenance events.\n",
@@ -304,6 +312,16 @@ func (r *serviceNVLInstanceGroup) ResourceSchema() schema1.Schema {
 						Computed:            true,
 						MarkdownDescription: "Indicates whether there is an ongoing operation with any VM in the InstanceGroup",
 						PlanModifiers:       []planmodifier.Bool{},
+					},
+					"total_nodes_schedulable": schema1.Int64Attribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Number of nodes in the rack that are healthy and can host a VM of this\n   group. Includes nodes that already run a VM of the group. Excludes nodes\n   under maintenance or otherwise unable to start a VM.\n",
+						PlanModifiers:       []planmodifier.Int64{},
+					},
+					"available_schedulable_nodes": schema1.Int64Attribute{
+						Computed:            true,
+						MarkdownDescription: ":\n\n   Number of schedulable nodes that currently have no running VM and can host\n   a new one.\n",
+						PlanModifiers:       []planmodifier.Int64{},
 					},
 					"maintenance_event_id": schema1.StringAttribute{
 						Computed:            true,

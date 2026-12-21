@@ -102,7 +102,10 @@ resource "nebius_compute_v1_instance" "vm" {
    
    Common resource metadata. (see [below for nested schema](#nestedatt--metadata))
 - `name` (String) Human-readable name for the resource.
-- `nvl_instance_group_id` (String) NVLink Instance Group ID associated with the VM
+- `nvl_instance_group_id` (String) :
+
+   ID of the NVLink instance group for this VM.
+   You can set this ID only when you create the VM.
 - `on_demand` (Attributes) :
 
    A regular, non-preemptible VM.

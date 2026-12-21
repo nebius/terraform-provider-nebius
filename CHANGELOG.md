@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.100 (December 21, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.108`.
+* deps: Update `google.golang.org/genproto/googleapis/rpc` from `v0.0.0-20260819154853-08b0e4226688` to `v0.0.0-20260921155816-b14227669459`.
+* deps: Update `google.golang.org/grpc` from `v1.85.0` to `v1.86.0`.
+
+IMPROVEMENTS:
+
+* Changed attributes for resource [nebius_compute_v1_nvl_instance_group](./docs/resources/compute_v1_nvl_instance_group.md):
+    * Added: `status.available_schedulable_nodes`, `status.total_nodes_schedulable`
+* Changed attributes for data source [nebius_compute_v1_nvl_instance_group](./docs/data-sources/compute_v1_nvl_instance_group.md):
+    * Added: `status.available_schedulable_nodes`, `status.total_nodes_schedulable`
+
 ## 0.6.99 (December 17, 2026)
 
 NOTES:

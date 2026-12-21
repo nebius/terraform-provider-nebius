@@ -113,7 +113,10 @@ data ... {
    #### Inner value description
    
    Describes the specification of a network interface. (see [below for nested schema](#nestedatt--network_interfaces))
-- `nvl_instance_group_id` (String) NVLink Instance Group ID associated with the VM
+- `nvl_instance_group_id` (String) :
+
+   ID of the NVLink instance group for this VM.
+   You can set this ID only when you create the VM.
 - `on_demand` (Attributes) :
 
    A regular, non-preemptible VM.
