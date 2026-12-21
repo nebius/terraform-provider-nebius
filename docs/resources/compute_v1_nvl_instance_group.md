@@ -93,12 +93,21 @@ Read-Only:
 
 Read-Only:
 
+- `available_schedulable_nodes` (Number) :
+
+   Number of schedulable nodes that currently have no running VM and can host
+   a new one.
 - `instances` (Attributes Map) Instances that are associated with this NVLink InstanceGroup (see [below for nested schema](#nestedatt--status--instances))
 - `maintenance_event_id` (String) :
 
    ID of the active nebius.compute.v2 maintenance event with the earliest deadline for this NVLink instance group.
    Empty if the group has no active maintenance events.
 - `reconciling` (Boolean) Indicates whether there is an ongoing operation with any VM in the InstanceGroup
+- `total_nodes_schedulable` (Number) :
+
+   Number of nodes in the rack that are healthy and can host a VM of this
+   group. Includes nodes that already run a VM of the group. Excludes nodes
+   under maintenance or otherwise unable to start a VM.
 
 <a id="nestedatt--status--instances"></a>
 ### Nested Schema for `status.instances`

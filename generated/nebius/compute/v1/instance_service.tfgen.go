@@ -490,7 +490,7 @@ func (r *serviceInstance) DataSourceSchema() schema.Schema {
 			},
 			"nvl_instance_group_id": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "NVLink Instance Group ID associated with the VM",
+				MarkdownDescription: ":\n\n   ID of the NVLink instance group for this VM.\n   You can set this ID only when you create the VM.\n",
 			},
 			"reservation_policy": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -1519,8 +1519,10 @@ func (r *serviceInstance) ResourceSchema() schema1.Schema {
 					validators.NIDValidator(),
 				},
 				Optional:            true,
-				MarkdownDescription: "NVLink Instance Group ID associated with the VM",
-				PlanModifiers:       []planmodifier.String{},
+				MarkdownDescription: ":\n\n   ID of the NVLink instance group for this VM.\n   You can set this ID only when you create the VM.\n",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 			},
 			"reservation_policy": schema1.SingleNestedAttribute{
 				Attributes: map[string]schema1.Attribute{
