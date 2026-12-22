@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.101 (December 22, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.109`.
+
+IMPROVEMENTS:
+
+* Changed attributes for resource [nebius_logging_v1_stream](./docs/resources/logging_v1_stream.md):
+    * Added: `region`
+* Changed attributes for data source [nebius_logging_v1_stream](./docs/data-sources/logging_v1_stream.md):
+    * Added: `region`
+
 ## 0.6.100 (December 21, 2026)
 
 NOTES:
