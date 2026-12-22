@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.102 (December 22, 2026)
+
+NOTES:
+
+* provider: Update Nebius Go SDK to `v0.2.110`.
+
 ## 0.6.101 (December 22, 2026)
 
 NOTES:
