@@ -472,7 +472,7 @@ func (r *commonResource) updateRequest(
 		return nil
 	}
 
-	reqCtx, err := r.implementation.Update(ctx, metadata, spec)
+	updateCtx, err := r.implementation.Update(ctx, metadata, spec)
 	if err != nil {
 		if isNotFoundError(err) {
 			resp.State.RemoveResource(ctx)
@@ -480,11 +480,13 @@ func (r *commonResource) updateRequest(
 		resp.Diagnostics = ErrorToDiag(
 			resp.Diagnostics, err, "resource update failed",
 		)
-		return reqCtx
+		return updateCtx
 	}
-	metadata, spec, status, reqCtx, err := r.implementation.Read(
+	metadata, spec, status, readCtx, err := r.implementation.Read(
 		ctx, metadata.GetId(),
 	)
+	// Keep the read request ID first for errors after the update.
+	reqCtx := requestcontext.MergeContexts(readCtx, updateCtx)
 	if err != nil {
 		if isNotFoundError(err) {
 			resp.State.RemoveResource(ctx)

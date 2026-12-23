@@ -46,6 +46,7 @@ import (
 	"github.com/nebius/terraform-provider-nebius/generated/nebius"
 	tfprovider "github.com/nebius/terraform-provider-nebius/provider"
 	"github.com/nebius/terraform-provider-nebius/provider/version"
+	"github.com/nebius/terraform-provider-nebius/service/requestcontext"
 	tfvalidators "github.com/nebius/terraform-provider-nebius/validators"
 )
 
@@ -56,6 +57,7 @@ const (
 
 	disableWriteOnlyEnv = "NEBIUS_TERRAFORM_PROVIDER_DISABLE_WRITE_ONLY"
 	disableDynamicEnv   = "NEBIUS_TERRAFORM_PROVIDER_DISABLE_DYNAMIC"
+	allowFailoverEnv    = "NEBIUS_TERRAFORM_PROVIDER_ALLOW_FAILOVER"
 
 	versionedEphemeralsAttribute = "versioned_ephemeral_values"
 )
@@ -737,6 +739,15 @@ func (p *internalProvider) Configure(
 		}
 	}
 	dialOptions := []grpc.DialOption{}
+	if os.Getenv(allowFailoverEnv) == "true" {
+		resp.Diagnostics.AddWarning(
+			"REGIONAL FAILOVER ENABLED — risk of unintended resource changes",
+			allowFailoverEnv+"=true lets the API gateway route requests to another region during plan and apply. "+
+				"That region may return stale data. Terraform may then plan to replace or delete resources. "+
+				"Unset "+allowFailoverEnv+" and run terraform plan again before you apply any changes.",
+		)
+		dialOptions = append(dialOptions, grpc.WithChainUnaryInterceptor(requestcontext.AllowFailover))
+	}
 	options := []gosdk.Option{
 		gosdk.WithRetryOptions(retryOptions...),
 	}

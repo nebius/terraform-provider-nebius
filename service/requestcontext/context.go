@@ -17,8 +17,18 @@ const (
 	requestIDKey    = "X-Request-ID"
 	traceIDKey      = "X-Trace-ID"
 	traceUIKey      = "X-Trace-UI"
+	failoverKey     = "X-Region-Routing-Failover"
 	warningsTrailer = "X-Nebius-Warnings-Bin"
 )
+
+// AllowFailover lets the API gateway use another region if the method supports failover.
+func AllowFailover(
+	ctx context.Context, method string, req, reply any, cc *grpc.ClientConn,
+	invoker grpc.UnaryInvoker, opts ...grpc.CallOption,
+) error {
+	ctx = metadata.AppendToOutgoingContext(ctx, failoverKey, "allow")
+	return invoker(ctx, method, req, reply, cc, opts...)
+}
 
 type Context struct {
 	MainHeaders    *metadata.MD
@@ -158,6 +168,26 @@ func (c *Context) wrapDiagnostic(d diag.Diagnostic) diag.Diagnostic {
 	return ret
 }
 
+// AppendFailoverWarnings reports a region change even if a later request uses the original region.
+func (c *Context) AppendFailoverWarnings(diags *diag.Diagnostics) {
+	if c == nil {
+		return
+	}
+	for _, headers := range []*metadata.MD{c.MainHeaders, c.LatestHeaders} {
+		if headers == nil {
+			continue
+		}
+		for _, route := range headers.Get(failoverKey) {
+			diags.AddWarning(
+				"REGIONAL FAILOVER OCCURRED — data may be stale",
+				"API request "+route+". Terraform may replace or delete resources based on stale data. "+
+					"Do not apply a plan based on this data. Verify any changes that Terraform already made. "+
+					"Run terraform plan again when the original region is available.",
+			)
+		}
+	}
+}
+
 func (c *Context) WrapDiagnostics(
 	diags diag.Diagnostics,
 	schemaType attr.Type,
@@ -165,7 +195,12 @@ func (c *Context) WrapDiagnostics(
 ) diag.Diagnostics {
 	diags = resolveFormattableDiagnostics(diags, schemaType, fieldNameMap)
 	diags = processWarnings(c.RequestWarnings(), diags, schemaType, fieldNameMap)
+	diags = c.withRequestFingerprint(diags)
+	c.AppendFailoverWarnings(&diags)
+	return diags
+}
 
+func (c *Context) withRequestFingerprint(diags diag.Diagnostics) diag.Diagnostics {
 	fp := c.RequestFingerprint()
 	if fp == nil || fp.MainRequestID == "" || len(diags) == 0 {
 		return diags

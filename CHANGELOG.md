@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.103 (December 23, 2026)
+
+NOTES:
+
+* Internal improvements.
+
 ## 0.6.102 (December 22, 2026)
 
 NOTES:
